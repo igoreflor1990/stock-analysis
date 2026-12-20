@@ -68,7 +68,7 @@ Proposed use (finalized at 1.5 / 3.4):
 - The industry overbuild reading is shown once on the dashboard and passed to the sentiment module.
 
 **Agreed details (2026-12-20):**
-- **Who:** lights are shown for every company with data. The check *acts* (flag and adjustment switch) on the most capex-intensive ~20–25% of the universe by capex ÷ revenue, using the 3-year average or the latest 12 months, whichever is higher (catches new build-outs). Exact cutoff at 2.5.
+- **Who:** lights are shown for every company with data. The check *acts* (flag and adjustment switch) on the most capex-intensive **25%** of the universe (D-039) by capex ÷ revenue, using the 3-year average or the latest 12 months, whichever is higher (catches new build-outs). On 2026-12-18 that meant ≥ 5.9% of revenue, 80 names.
 - **Measures:**
   1. Funded: capex ÷ (operating cash flow − stock-based pay), latest 12 months and trend; change in net debt including leases.
   2. Return: incremental ROIC (change in after-tax operating profit ÷ change in invested capital, investment lagged 1–3 years) vs a hurdle rate in the config ⚠️ (an assumption, calibrated in Phase 3); asset turnover (revenue ÷ gross plant and equipment) trend.
@@ -100,10 +100,10 @@ UNIVERSE (US tech above a size floor + bookmarks)
 ```
 
 ## Eligibility gates
-Agreed gates (cutoffs calibrated at step 2.5):
+Agreed gates (cutoffs calibrated at step 2.5, D-038/D-039):
 - **Size and liquidity floor** (Phase 2).
-- **Enough data:** a minimum share of the required fields is present and fresh.
-- **Punished:** the stock fell meaningfully more than its baselines.
+- **Enough data — Agreed (D-039):** all six index components must be computable, and the newest financial figures at most ~15 months old (Yahoo quarterly figures count for foreign annual filers). Recent listings without 4 years of share counts (e.g., CoreWeave, Figma in Dec 2026) wait until their data is complete; they can be bookmarked meanwhile. On 2026-12-18: 295 of 339 pass.
+- **Punished — Agreed (D-038):** trails the beta-adjusted S&P 500 by ≥ 25% since its 12-month high.
 
 ## Opportunity Index (0–100)
 Built from numbers only, with a visible breakdown by component and weights you can adjust.
@@ -122,6 +122,8 @@ Built from numbers only, with a visible breakdown by component and weights you c
 - **Baseline — Agreed:** the gate and the score compare the stock with the **market** (S&P 500). Industry and peer comparisons appear in the market/industry/company breakdown but don't drive the score. An industry or peer baseline would hide industry-wide sell-offs, which are the main target.
 - **Beta adjustment — Agreed:** expected move = beta × market move. Beta comes from 2 years of weekly returns and is pulled partway toward 1.0 to reduce estimation noise (exact formula at 3.1). The unadjusted figure is also shown. It can be switched off in the config.
 - **Price measure — Provisional default:** **excess decline since the 12-month high.** That is the stock's return from its highest close in the last 12 months to today, minus the beta-adjusted market return over the same dates. The 3/6/12-month returns are shown on the stock page as context. To be tested in the Phase 3 validation study against a 3/6/12-month blend and a 52-week-high variant. Stocks with less than 12 months of history use what's available, with a "short history" note.
+- **Gate cutoff — Agreed (2026-12-20, D-038):** the stock must trail the beta-adjusted market by **at least 25%** since its 12-month high. On 2026-12-18, 183 of 339 passed during a broad tech sell-off; fewer pass in calm markets.
+- **Round-trips — Agreed:** stocks far below their 12-month high that still beat the market over 12 months (e.g., semiconductor names after a June 2026 peak) stay in, with a "round-trip: still +X% over 12 months" label. The Phase 3 study tests whether they recover differently.
 
 #### Expectations — Agreed (2026-12-20), weights inside the component set at 3.3
 Four parts:
@@ -205,6 +207,8 @@ Technical signals stay **outside** the Opportunity Index. They appear as:
   - *Still falling:* a new 1-month low within the last ~2 weeks, or the 50-day average still sloping down steeply.
   - *Basing:* no new low for several weeks and the 50-day average flattening.
   - *Recovering:* price above a rising 50-day average and clearly above its recent low.
+  - *Mixed:* meets none of the above; shown with the reading that blocked each label.
+  - **Thresholds — Agreed (D-040, "Balanced"; in config.toml):** new 1-month low within 10 trading days, or 50-day average falling > 5% over a month → Still falling. Above a rising 50-day average and ≥ 10% above the 3-month low → Recovering. ≥ 15 trading days since the 3-month low and 50-day average within ±2% over a month → Basing. Rules are checked in that order.
   - The Phase 3 study tests whether "Basing" and "Recovering" names actually recovered better than "Still falling" ones.
 - Display only (on the chart): 50/200-day averages, 1-month return, abnormal-volume markers.
 - Not used: RSI, chart patterns, accumulation/distribution.

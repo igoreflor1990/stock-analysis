@@ -307,3 +307,27 @@ One entry per decision. Newest at the bottom. Entries marked "Settled in brief" 
 - **Choice:** (A). At step 3.1, the two sources are compared on companies that report both, to measure definition differences ⚠️.
 - **Rationale:** The coverage test (2026-12-20) found gross profit missing in SEC data for 28 companies (8%; e.g., INTU, WDAY, CDNS, HPE: no gross-profit line), with Yahoo holding it for 25. Gross PP&E is missing for 17 of the 76 capex-heavy names (incl. AMZN, TSM), and Yahoo has it for all 6 checked. Debt is unidentifiable for 45 (mostly no current debt). (A) keeps the agreed metrics with near-full coverage; (C) would weaken the capex check.
 - **Sources:** research/2.4_coverage_report.md
+
+## D-038 · Punished gate at −25%; round-trips kept with a label
+- **Date:** 2026-12-20
+- **Decision:** (1) cutoff for the Punished entry gate; (2) treatment of round-trips (stocks far below their 12-month high that still beat the market over 12 months).
+- **Options considered:** (1) fixed −25% / fixed −20% / bottom third of the universe (−42% on 2026-12-18). (2) keep with a visible label / exclude (also require 12-month underperformance) / switch to a 3/6/12-month blend now.
+- **Choice:** fixed −25%; round-trips kept with a "round-trip: still +X% over 12 months" label.
+- **Rationale:** The measure is already relative to the beta-adjusted market, so a fixed bar is a relative cutoff with a stable meaning; fewer names pass in calm markets, which is correct. On 2026-12-18 data: 183 of 339 pass (median universe stock 29% below its 12-month high; semi equipment median −50% after a June peak, software infrastructure −10%). 57 passing names are round-trips (e.g., MU, SNDK, DELL); Cheap penalises those still expensive, and the Phase 3 study tests whether round-trips recover differently. Excluding them now would pre-judge that test (D-017).
+- **Sources:** pipeline/punished.py; cache/punished.csv (Yahoo total-return prices, SPY benchmark, Blume-adjusted 2-year weekly beta).
+
+## D-039 · Enough-data gate: all six components; capex check acts on the top 25%
+- **Date:** 2026-12-20
+- **Decision:** (1) how many of the six index components must be computable, with fresh data, for Discover ranking; (2) which companies the capex check acts on.
+- **Options considered:** (1) all 6 + fresh / 5 of 6 + fresh, the missing weight spread over the others / 4 of 6 + fresh. (2) top 25% by capex intensity / top 20% / fixed ≥ 10% of revenue.
+- **Choice:** (1) all 6 + fresh (user's choice; recommendation was 5 of 6). (2) top 25% (≥ 5.9% of revenue on 2026-12-18 data; 80 names).
+- **Rationale:** (1) Every ranked stock is measured on the same complete basis. On 2026-12-18: 295 of 339 pass; 160 are also punished. The most common missing component is Dilution (recent listings with under 4 years of share counts, e.g., CRWV, FIG), so recent listings enter Discover once their data is complete; until then they can be bookmarked to the Watchlist. "Fresh" = newest figures ≤ 15 months old (Yahoo quarterly counts for foreign annual filers). Expectations remains subject to D-019's thin-coverage rule. (2) Matches D-027's ~20–25%; false alarms are limited because the flag needs red on 2+ questions. Capex intensity on 2026-12-18: ORCL 121% (TTM), META 43%, TSM 42%, MSFT 39%, GOOGL 34%, AMZN 27%; median company 2.3%.
+- **Sources:** cache/enough_data.csv, cache/capex_intensity.csv (from the 2.4 coverage run and SEC XBRL).
+
+## D-040 · Stabilization label thresholds ("Balanced") and a fourth label, "Mixed"
+- **Date:** 2026-12-20
+- **Decision:** Thresholds for the explicit label rules (D-026), and what to call stocks that meet none of them.
+- **Options considered:** Strict (steep slope 3%, flat ±1%, basing 20 days, recovering 15% off low) / Balanced (5%, ±2%, 15 days, 10%) / Loose (8%, ±3%, 10 days, 7%). Unmatched names: a fourth "Mixed" label with the blocking reading / fold into "Still falling".
+- **Choice:** Balanced; "Mixed" with the blocking reading.
+- **Rationale:** On 2026-12-18 the settings barely differ (183 punished names: Strict 160/3/11/9, Balanced 157/9/10/7, Loose 150/12/10/11 for Still falling/Basing/Recovering/unmatched) because the sell-off is ongoing (90 set a new 1-month low within 2 weeks; median 50-day average falling 9%/month). Balanced is the middle ground until the Phase 3 study tests the labels. "Mixed" avoids overstating risk for names that have stopped making new lows (e.g., AKAM, NTES).
+- **Sources:** cache/stabilization_inputs.csv (Yahoo total-return prices).

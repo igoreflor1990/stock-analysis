@@ -28,3 +28,30 @@ avg_dollar_volume_min_usd = 10_000_000      # 3-month average daily $ traded
 exchange_listed_only = true                 # excludes over-the-counter (OTC) shares
 include_foreign_companies = true            # foreign-HQ companies listed on US exchanges
 merge_share_classes = true                  # one line per company (most-traded class)
+
+[punished]  # D-015, D-016, D-017, D-038
+measure = "excess_decline_since_12m_high"   # provisional default; tested in Phase 3
+gate_excess_decline_max = -0.25            # stock must trail the beta-adjusted market by >= 25% since its 12-month high
+beta_adjustment = true
+beta_weeks = 104                            # 2 years of weekly returns
+beta_raw_weight = 0.667                     # Blume: 2/3 raw beta + 1/3 x 1.0 (final formula at 3.1)
+label_round_trips = true                    # "round-trip" label when the stock still beat the market over 12 months
+
+[enough_data]  # D-039
+min_components = 6                # all six index components must be computable for Discover ranking
+max_data_age_days = 456           # newest financial figures at most ~15 months old (Yahoo quarterly counts for 20-F/40-F, D-034)
+
+[capex_check]  # D-027, D-039
+acts_on_top_share = 0.25          # flag and owner-earnings switch apply to the top 25% by capex intensity
+intensity = "max(3y_average, ttm)"  # capex / revenue: 3-year average or latest 12 months, whichever is higher
+
+[stabilization_labels]  # D-026, D-040 ("Balanced"); first rule met wins, in this order
+# Still falling: a new 1-month low within the last N trading days, or the 50-day average falling steeply
+still_falling_new_low_days = 10
+still_falling_ma50_slope_max = -0.05     # 50-day average change over ~1 month (21 trading days)
+# Recovering: price above a rising 50-day average and clearly above its 3-month low
+recovering_min_above_low = 0.10
+# Basing: no new 3-month low for N trading days and the 50-day average flat
+basing_min_days_since_low = 15
+basing_ma50_slope_band = 0.02            # flat = within +/- 2% over ~1 month
+# Anything else is labelled "Mixed", shown with the reading that blocked each label
