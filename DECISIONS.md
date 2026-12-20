@@ -250,3 +250,52 @@ One entry per decision. Newest at the bottom. Entries marked "Settled in brief" 
 - **Choice:** (B), (a), (a). About 273 US-HQ / 358 total names on 2026-12-20.
 - **Rationale:** Alphabet, Meta and Amazon (key AI-capex names) sit outside Yahoo's Technology sector. A current-size floor would drop stocks exactly as they become punished. Liquidity doesn't bind above $2B (10th percentile ≈ $31M/day). TSMC, ASML, SAP, Arm and Shopify are central to the AI narrative; missing parts for foreign issuers are skipped, not guessed.
 - **Sources:** research/2.2_universe_source_brief.md (Nasdaq Trader symbol directory; Yahoo screener via yfinance 1.9.0). Yahoo terms of use ⚠️ reviewed at 2.3.
+
+## D-031 · SEC contact: a dedicated mailbox, stored privately
+- **Date:** 2026-12-20
+- **Decision:** Which contact identifies the pipeline in SEC EDGAR requests (the SEC requires a name and email; max 10 requests/second).
+- **Options considered:** (a) user's email with a "+sec" tag; (b) a separate mailbox the user creates; (c) GitHub no-reply address.
+- **Choice:** (b). The user creates the mailbox and enters it in the local `.env` file (never committed; `.env.example` shows the format). The GitHub Actions secret is added by the user at step 5.4.
+- **Rationale:** Keeps the user's main address out of SEC logs while meeting the SEC's request for a monitored contact; (c) risks being blocked.
+- **Sources:** https://www.sec.gov/os/accessing-edgar-data ; https://www.sec.gov/filergroup/announcements-old/new-rate-control-limits
+
+## D-032 · Yahoo (yfinance) kept as a source, with limited public exposure
+- **Date:** 2026-12-20
+- **Decision:** How to handle Yahoo's terms of use, which prohibit automated access without permission (ToS §2(d)(9)) and reproducing or distributing content (§2(d)(8)), given a daily automated pipeline and a public site.
+- **Options considered:** (A) keep Yahoo; the public site shows only our own scores, ranks and SEC-sourced figures, not Yahoo's raw estimate or rating tables; swappable data layer; revisit paid options at 2.6. (B) bring 2.6 forward and plan a paid licensed source. (C) keep Yahoo but make the dashboard private.
+- **Choice:** (A). The user accepts the residual terms risk for a personal research tool.
+- **Rationale:** Free, no change to the method; Yahoo uniquely provides free estimate history (eps_trend 7/30/60/90 days) and rating changes with firm names (needed for D-020). Swappable source code makes a later move to a paid provider cheap if Yahoo blocks access or the user changes their mind.
+- **Implications:** the public dashboard shows derived scores and SEC figures. Prices and charts on the public site are to be reviewed at Phase 5. Financial statements come from SEC (Yahoo holds only 4–5 years / 5–7 quarters, and mixes EPS definitions).
+- **Sources:** https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html ; https://github.com/ranaroussi/yfinance ; research/2.3_source_briefs.md
+
+## D-033 · SEC EDGAR adopted as the main source for statements, filings, insider trades and 10-K text
+- **Date:** 2026-12-20
+- **Decision:** Main source for financial statements, filing dates, Form 4 insider trades and 10-K business descriptions.
+- **Options considered:** (a) SEC EDGAR (XBRL company facts, submissions, filing documents); (b) look for an alternative (Yahoo statements alone hold only 4–5 years / 5–7 quarters and mix EPS definitions).
+- **Choice:** (a). Yahoo statements are used only as a cross-check, plus the D-034 fallback.
+- **Rationale:** Free, official, reusable on a public site. History from ~2009–2011 for long-listed companies supports the 3-year checks and a validation study from ~2010. RPO, leases, deferred revenue and Form 4 are present for all three samples (MSFT, RNG, BRZE). Requires per-figure fallback tag lists (companies change tags) and deriving quarters from year-to-date values.
+- **Sources:** research/2.3_source_briefs.md ; https://www.sec.gov/edgar/sec-api-documentation ; https://www.sec.gov/files/about/webmaster-faq.htm
+
+## D-034 · Foreign annual-report filers (20-F/40-F) stay in Discover, with a Yahoo quarterly fallback
+- **Date:** 2026-12-20
+- **Decision:** Treatment of the 70 foreign-HQ universe names that file annual reports only (20-F/40-F), often under IFRS and in local currency, with no Form 4.
+- **Options considered:** (A) keep them in Discover; SEC annual figures plus Yahoo quarterly figures, converted to USD, with a visible label, and dropped if the newest data is over 15 months old. (B) Watchlist only; Discover ranks 10-K filers only (~290). (C) SEC annual data only.
+- **Choice:** (A). Insider buying is not available for them (no Form 4) and is skipped, not guessed. The 3 names with no recent EDGAR filings (SKHY, BSP, IQMX on 2026-12-20) fail the SEC-filer rule (D-025).
+- **Rationale:** Keeps TSMC, ASML, SAP and Arm in the screen with recent numbers (Yahoo quarterly data runs through Sept 2026 for all four), while the label and staleness cutoff make the weaker data visible.
+- **Sources:** research/2.3_source_briefs.md (probe of 89 foreign-HQ names: 16 file 10-K, 67 20-F, 3 40-F, 3 nothing recent).
+
+## D-035 · Industry benchmark: our own equal-weight industry averages; funds shown for reference
+- **Date:** 2026-12-20
+- **Decision:** What each stock's industry baseline is (used in the market/industry/company breakdown; not in the score, per D-015).
+- **Options considered:** (A) equal-weight average of universe stocks in the same Yahoo industry, excluding the stock itself; industries under 8 names merged into a neighbour; matching fund (IGV, SOXX, FDN) shown for reference. (B) index funds only, XLK where none fits. (C) funds for software/semis/internet, own averages for the rest.
+- **Choice:** (A). Market benchmark stays the S&P 500 (D-015), measured with SPY dividend-adjusted prices. Merges on the 2026-12-20 probe: Consumer Electronics (4) → Computer Hardware; Electronic Gaming (3) → Internet Content & Information.
+- **Rationale:** Covers all 11 industries and matches our classification; no clean fund exists for IT services, communication equipment, computer hardware or internet retail; cap-weighted funds are dominated by a few mega-caps. Software (IGV −1.6%) and semis (SOXX +53.3%) diverged over 12 months, so one tech benchmark would mislabel both. Limitation: built from today's universe, so historical averages carry survivorship bias; the Phase 3 study uses fund prices for history.
+- **Sources:** research/2.3_source_briefs.md (Yahoo prices of SPY, RSP, QQQ, XLK, IYW, IGV, SOXX, SMH, XLC, FDN, ESPO).
+
+## D-036 · Backup price source: free Tiingo account, daily cross-check
+- **Date:** 2026-12-20
+- **Decision:** Backup price source in case Yahoo blocks access (risk accepted in D-032).
+- **Options considered:** (A) free Tiingo account (500 symbols/month, 50 requests/hour, 1,000/day, personal use only), cross-checking ~40 stocks/day against Yahoo, with Tiingo Power ($30/month for individuals) as the tested upgrade route. (B) no backup; rely on staleness alerts. (C) Tiingo Power now. Keyless sources failed on 2026-12-20: Stooq shows a bot-verification challenge (not bypassed); Nasdaq.com's API refuses scripts. Alpha Vantage free allows only 25 requests/day.
+- **Choice:** (A). The user creates the account and adds the key themselves (local .env now; GitHub secret at 5.4).
+- **Rationale:** Free; catches bad Yahoo prices (e.g., split errors); makes a switch fast if Yahoo breaks. Tiingo's terms ("Internal Use Only": may not display or share the data) mean Tiingo prices are used for checks, not shown on the public site.
+- **Sources:** https://www.tiingo.com/about/pricing ; https://www.tiingo.com/documentation/end-of-day ; https://www.alphavantage.co/premium/ ; https://www.alphavantage.co/support/ (all read 2026-12-20).

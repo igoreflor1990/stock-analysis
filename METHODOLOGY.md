@@ -223,3 +223,10 @@ Explains why each top-ranked stock fell, citing sources, and checks the story ag
 
 ## Data sources
 *Open: Phase 2.*
+
+## Data sources — **Agreed so far** (step 2.3)
+- **SEC EDGAR** (D-033): financial statements, filing dates, Form 4 insider trades, 10-K business text. Free, official, reusable. Requests carry a declared contact (D-031) and stay under 10/second.
+- **Yahoo Finance via yfinance** (D-032): prices, market cap and EV, consensus estimates and their 7/30/60/90-day history, analyst rating changes and price targets. The public site shows our own scores, ranks and SEC figures, not Yahoo's raw tables. Data code is written so the source can be swapped.
+- **Foreign annual-report filers** (D-034): SEC annual figures plus Yahoo quarterly figures, converted to USD, with a visible "foreign filer" label. Insider buying is skipped (no Form 4). A name drops out if its newest figures are more than 15 months old.
+- **Benchmarks** (D-035): market = S&P 500 via SPY (dividend-adjusted). Industry = our own equal-weight average of universe stocks in the same industry, excluding the stock itself; industries with fewer than 8 stocks merge into a neighbour (Consumer Electronics → Computer Hardware; Gaming → Internet Content). The matching index fund (IGV software, SOXX semis, FDN internet) is shown beside it for reference. The historical study uses fund prices, because our averages are built from today's stocks (survivorship bias).
+- **Backup prices** (D-036): free Tiingo account cross-checks about 40 stocks a day against Yahoo; Tiingo Power ($30/month) is the switch if Yahoo blocks access. Tiingo data is personal-use only, so it is never shown on the public site.
