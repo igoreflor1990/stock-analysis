@@ -1,0 +1,32 @@
+# Step 2.4: run the data coverage test on GitHub's servers (manual start only).
+# Checks whether Yahoo or SEC throttle GitHub runners. Publishes only a summary of coverage percentages.
+name: Coverage test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build universe
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m pipeline.universe
+      - name: Coverage test
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m pipeline.coverage --label actions
+      - name: Write summary to the run page
+        if: always()
+        run: cat cache/coverage/summary_actions.md >> "$GITHUB_STEP_SUMMARY" || true

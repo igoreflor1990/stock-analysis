@@ -1,0 +1,4 @@
+# Pinned so a library update can't silently change results. Update deliberately.
+yfinance==1.9.0
+pandas==3.1.2
+requests==2.34.2

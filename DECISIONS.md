@@ -299,3 +299,11 @@ One entry per decision. Newest at the bottom. Entries marked "Settled in brief" 
 - **Choice:** (A). The user creates the account and adds the key themselves (local .env now; GitHub secret at 5.4).
 - **Rationale:** Free; catches bad Yahoo prices (e.g., split errors); makes a switch fast if Yahoo breaks. Tiingo's terms ("Internal Use Only": may not display or share the data) mean Tiingo prices are used for checks, not shown on the public site.
 - **Sources:** https://www.tiingo.com/about/pricing ; https://www.tiingo.com/documentation/end-of-day ; https://www.alphavantage.co/premium/ ; https://www.alphavantage.co/support/ (all read 2026-12-20).
+
+## D-037 · When SEC lacks a figure, use Yahoo's as a labelled fallback
+- **Date:** 2026-12-20
+- **Decision:** What the pipeline does when SEC XBRL data lacks a figure the method needs.
+- **Options considered:** (A) SEC first; Yahoo's statement figure only where SEC has none, marked "from Yahoo" on the stock page. (B) SEC only; missing parts greyed out and their weight redistributed. (C) change the metrics to measures SEC always has (e.g., net PP&E ÷ depreciation for asset life).
+- **Choice:** (A). At step 3.1, the two sources are compared on companies that report both, to measure definition differences ⚠️.
+- **Rationale:** The coverage test (2026-12-20) found gross profit missing in SEC data for 28 companies (8%; e.g., INTU, WDAY, CDNS, HPE: no gross-profit line), with Yahoo holding it for 25. Gross PP&E is missing for 17 of the 76 capex-heavy names (incl. AMZN, TSM), and Yahoo has it for all 6 checked. Debt is unidentifiable for 45 (mostly no current debt). (A) keeps the agreed metrics with near-full coverage; (C) would weaken the capex check.
+- **Sources:** research/2.4_coverage_report.md
