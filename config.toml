@@ -1,0 +1,30 @@
+# Stock screener configuration — the one file for thresholds, weights and lists.
+# Edit values here; the pipeline reads this file on every run.
+# Each setting notes the decision (DECISIONS.md) it comes from.
+
+[universe]  # D-030
+# Yahoo industry labels counted as "tech" (set B: core tech + internet platforms)
+industries = [
+  "Software—Application",
+  "Software—Infrastructure",
+  "Semiconductors",
+  "Semiconductor Equipment & Materials",
+  "Information Technology Services",
+  "Communication Equipment",
+  "Computer Hardware",
+  "Consumer Electronics",
+  "Internet Content & Information",
+  "Internet Retail",
+  "Electronic Gaming & Multimedia",
+]
+# Tickers always included in the universe even if their industry isn't listed above
+always_include = []
+# Tickers never included (e.g., data problems)
+always_exclude = []
+
+peak_market_cap_min_usd = 2_000_000_000     # peak market cap over the last 12 months
+current_market_cap_min_usd = 1_000_000_000  # market cap today
+avg_dollar_volume_min_usd = 10_000_000      # 3-month average daily $ traded
+exchange_listed_only = true                 # excludes over-the-counter (OTC) shares
+include_foreign_companies = true            # foreign-HQ companies listed on US exchanges
+merge_share_classes = true                  # one line per company (most-traded class)

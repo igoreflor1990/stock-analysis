@@ -242,3 +242,11 @@ One entry per decision. Newest at the bottom. Entries marked "Settled in brief" 
 - **Rationale:** On Free, Pages requires a public repo. On Pro, the Pages site is still public (private publishing needs an organization on Enterprise Cloud), so paying would only hide code and data history. Public repos get unlimited free standard Actions minutes. The 60-day inactivity rule for scheduled workflows in public repos is avoided by the daily data commits (confirmed in GitHub docs).
 - **Safeguards:** "don't index" tag on the site; secrets only in GitHub's encrypted settings, never in files; commits use the GitHub no-reply email; a config switch to hide the Watchlist section from the public site (default decided in Phase 5).
 - **Sources:** https://docs.github.com/en/get-started/learning-about-github/githubs-plans ; https://github.com/pricing ; https://docs.github.com/en/billing/concepts/product-billing/github-actions ; https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows
+
+## D-030 · Universe: core tech + internet platforms; peak-size floor; foreign companies included
+- **Date:** 2026-12-20
+- **Decision:** Industries, size and liquidity floors, and foreign-company treatment for the Discover universe.
+- **Options considered:** Industries: (A) core tech, 8 Yahoo industries / (B) A + internet platforms, with an always-include list / (C) B + hardware supply chain. Size: (a) peak ≥ $2B in 12 months, ≥ $1B now, ≥ $10M/day / (b) ≥ $2B now / (c) peak ≥ $2B, any size now. Foreign: (a) include all US-exchange-listed, with partial-data handling / (b) US quarterly (10-K/10-Q) filers only / (c) US-HQ only.
+- **Choice:** (B), (a), (a). About 273 US-HQ / 358 total names on 2026-12-20.
+- **Rationale:** Alphabet, Meta and Amazon (key AI-capex names) sit outside Yahoo's Technology sector. A current-size floor would drop stocks exactly as they become punished. Liquidity doesn't bind above $2B (10th percentile ≈ $31M/day). TSMC, ASML, SAP, Arm and Shopify are central to the AI narrative; missing parts for foreign issuers are skipped, not guessed.
+- **Sources:** research/2.2_universe_source_brief.md (Nasdaq Trader symbol directory; Yahoo screener via yfinance 1.9.0). Yahoo terms of use ⚠️ reviewed at 2.3.

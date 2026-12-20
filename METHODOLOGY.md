@@ -80,8 +80,13 @@ Proposed use (finalized at 1.5 / 3.4):
 
 Red/amber/green lines are set from real data in Phase 3. Data coverage (RPO, leases, segments) is ⚠️ unconfirmed until step 2.4.
 
-## Universe
-*Open: decided at step 2.2.* Broad US tech above a market-cap floor, 200+ names.
+## Universe — **Agreed** (2026-12-20), settings in config.toml
+- **Industries (Yahoo labels):** core tech (Software—Application, Software—Infrastructure, Semiconductors, Semiconductor Equipment & Materials, IT Services, Communication Equipment, Computer Hardware, Consumer Electronics) + internet platforms (Internet Content & Information, Internet Retail, Electronic Gaming & Multimedia). The platforms are needed because Alphabet, Meta and Amazon sit outside Yahoo's Technology sector. An **always-include** list in the config adds individual names (e.g., hardware supply-chain firms) without bringing in whole industries; an always-exclude list handles data problems.
+- **Size:** peak market cap **≥ $2B at any point in the last 12 months** and **≥ $1B today**, so stocks that fell below $2B stay in just when they become interesting.
+- **Liquidity:** ≥ $10M average daily dollar volume (3 months). A safeguard; it rarely binds above $1–2B.
+- **Listing:** US-exchange-listed only (no OTC). Share classes merged to one line per company (most-traded class).
+- **Foreign companies:** included. For foreign private issuers (20-F/40-F filers: no quarterly 10-Q, exempt from Form 4), parts they don't report are skipped, not guessed, and the enough-data gate applies.
+- **Size on 2026-12-20 (probe):** ~273 US-HQ / ~358 including foreign-HQ companies. Details: research/2.2_universe_source_brief.md.
 
 ## Framework structure — **Agreed** (2026-12-07)
 ```
