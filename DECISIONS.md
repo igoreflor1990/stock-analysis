@@ -331,3 +331,16 @@ One entry per decision. Newest at the bottom. Entries marked "Settled in brief" 
 - **Choice:** Balanced; "Mixed" with the blocking reading.
 - **Rationale:** On 2026-12-18 the settings barely differ (183 punished names: Strict 160/3/11/9, Balanced 157/9/10/7, Loose 150/12/10/11 for Still falling/Basing/Recovering/unmatched) because the sell-off is ongoing (90 set a new 1-month low within 2 weeks; median 50-day average falling 9%/month). Balanced is the middle ground until the Phase 3 study tests the labels. "Mixed" avoids overstating risk for names that have stopped making new lows (e.g., AKAM, NTES).
 - **Sources:** cache/stabilization_inputs.csv (Yahoo total-return prices).
+
+## D-041 · No paid data for now; one month of Tiingo Power reconsidered at step 3.5
+- **Date:** 2026-12-20
+- **Decision:** Whether any paid data source is needed (step 2.6).
+- **Options considered:** (A) stay free; decide at step 3.5 whether to buy one month of Tiingo Power ($30/month for individuals) if the free plan's limit (500 unique symbols/month, 50 requests/hour) makes the validation study too slow. (B) add the FMP × TipRanks Analyst Data partner module ($69/month, or $58.25/month billed yearly) for per-analyst grading. (C) Tiingo Power now.
+- **Choice:** (A).
+- **Rationale:** No free source fails a real requirement. Delisted-company prices, needed to avoid survivorship bias in the Phase 3 study, are available from Tiingo free: 8,791 US stocks that stopped trading, and Jan 2020 prices were returned for TWTR, ATVI, SPLK, VMW, XLNX, CTXS and ZEN, none of which Yahoo has. Ticker reuse (e.g., WORK) means matching by permanent IDs or SEC CIK. Per-analyst data can't be shown publicly without a separate FMP display licence, and its gain over firm-level grading (D-020) is unproven. No affordable source of historical consensus estimates was found; this stays a stated limit, and Expectations rests on research plus our own snapshots.
+- **Sources:** research/2.6_free_vs_paid.md ; https://www.tiingo.com/about/pricing ; https://site.financialmodelingprep.com/pricing-plans ; https://site.financialmodelingprep.com/datasets/analyst-ratings-tipranks (read 2026-12-20).
+
+## D-042 · Phase 2 approved
+- **Date:** 2026-12-20
+- **Decision:** Close Phase 2 (data audit and calibration) and move to Phase 3 (index build).
+- **Choice:** Approved by the user after the Phase 2 recap (D-029 to D-041; open items carried forward in CLAUDE.md).

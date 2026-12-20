@@ -189,7 +189,7 @@ Rules:
 - The study can overturn any default.
 
 Stated limits:
-- **Survivorship bias:** free price data mostly omits delisted companies, which makes recovery look more common. Whether to pay for data that includes delisted companies is decided at 2.6.
+- **Survivorship bias:** Yahoo omits delisted companies, which would make recovery look more common. Addressed with Tiingo's free delisted-company prices (D-041); one paid month ($30) may be bought at 3.5 if the free limits make the study too slow.
 - **Few independent sell-off episodes.**
 - **Expectations can't be tested historically:** no free source has past consensus estimates. Only our own snapshots exist, from the first run onward.
 
@@ -235,3 +235,4 @@ Explains why each top-ranked stock fell, citing sources, and checks the story ag
 - **Benchmarks** (D-035): market = S&P 500 via SPY (dividend-adjusted). Industry = our own equal-weight average of universe stocks in the same industry, excluding the stock itself; industries with fewer than 8 stocks merge into a neighbour (Consumer Electronics → Computer Hardware; Gaming → Internet Content). The matching index fund (IGV software, SOXX semis, FDN internet) is shown beside it for reference. The historical study uses fund prices, because our averages are built from today's stocks (survivorship bias).
 - **Backup prices** (D-036): free Tiingo account cross-checks about 40 stocks a day against Yahoo; Tiingo Power ($30/month) is the switch if Yahoo blocks access. Tiingo data is personal-use only, so it is never shown on the public site.
 - **Missing SEC figures** (D-037): SEC first; where SEC data lacks a figure (e.g., gross profit for companies without a gross-profit line, gross PP&E, total debt), Yahoo's figure is used and labelled "from Yahoo" on the stock page. Agreement between the two sources is checked at 3.1.
+- **Paid data** (D-041): none for now. Per-analyst data (FMP × TipRanks) not used: firm-level broker grading stays (D-020).
