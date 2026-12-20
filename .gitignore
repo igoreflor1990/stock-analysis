@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and local settings: never commit
+.env
+.env.*
+*.key
+.claude/settings.local.json
+
+# Local caches (raw downloads are re-fetched, not committed)
+cache/
+.cache/
+
+# macOS
+.DS_Store

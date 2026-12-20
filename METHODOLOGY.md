@@ -1,0 +1,220 @@
+# Methodology
+
+Plain-English description of how the screen works. Each section is filled in only once we've agreed it (see DECISIONS.md). Nothing here is final until marked **Agreed**.
+
+## The core question — **Agreed** (2026-12-07)
+> Has the stock fallen much further than its peers and the market, while its business, near-term expectations and balance sheet have held up, so that it now looks cheap against peers, the market and its own history? And is there no clear sign that the fall reflects real damage the numbers haven't caught up with yet?
+
+It splits into five tests. Each is measured once, so no fact is counted twice:
+1. **Punished:** the price fell more than its baselines (drawdown and returns over rolling windows, not year-to-date).
+2. **Intact:** growth, margins, and cash flow net of stock-based pay.
+3. **Expectations holding:** the direction and trend of analyst estimate revisions.
+4. **Cheap:** valuation against peers, the market and the stock's own history.
+5. **Not a trap:** balance sheet, earnings quality, a long-term-risk warning, and value-trap flags.
+
+Sentiment explains *why* the stock fell. It sits outside the score.
+
+The output is a research shortlist to investigate, not buy recommendations. Horizon: 12+ months.
+
+### Design principles that follow from this
+- **Measure the price fall once.** Valuation against its own history, analyst target upside and the disconnect all rise automatically when a price falls. Components are built so they add information the price drop doesn't already contain.
+- **Flat estimates aren't proof.** Analysts revise slowly, and consensus covers only 1–2 years, while AI-disruption fear is about years 3–10. The method shows what growth the price implies (reverse DCF) and warns where the fear is long-term.
+
+## Three-level baselines: peers, industry, market — **Agreed in principle** (2026-12-07)
+Every stock's performance is compared at three levels:
+1. **Close peers:** the 2–6 most comparable companies.
+2. **Industry:** a broader industry benchmark.
+3. **Market:** the S&P 500.
+
+Purpose:
+- **Fair comparisons:** "down 30%" means something different when peers are down 28% than when they're up 5%.
+- **Attribution:** splitting a move into a market part (macro: inflation, jobs, rates), an industry part (e.g., AI fear across software) and a company-specific part. This shows on each stock's page and goes to the sentiment module, so the narrative can be checked against where the move actually came from.
+
+Note: industry-wide selloffs (e.g., AI-disruption fear across software) are the main target, so the industry part of a decline is **not** removed from the "Punished" score. How the attribution feeds the score is decided at step 1.5.
+
+**How close peers are chosen — Agreed (2026-12-20):**
+- Peers are ranked by how similar their **10-K business descriptions** are (the Hoberg & Phillips text-similarity method, computed on fresh EDGAR filings and refreshed yearly when the 10-K is filed).
+- The 2–6 most similar companies from the universe plus the watchlist become peers (exact cutoff at 3.1).
+- Foreign filers use their 20-F business section. Firms without a usable filing (e.g., very recent IPOs) fall back to the same industry label + closest market cap.
+- **User overrides** (add or remove peers) live in the config file.
+- Each stock page lists its peers with similarity scores. Stocks that "move most like" it are shown as context but are **not** used to pick peers: choosing by co-movement would make the company-specific part of a fall look small by construction.
+
+*Still open:* the industry benchmark for each group (Phase 2). Beta adjustment: agreed (see Punished).
+
+## Two modes
+- **Discover:** every stock in the universe is scored daily; names that pass the eligibility gates are ranked by the Opportunity Index.
+- **Watchlist:** bookmarked stocks are scored the same way every day, whether or not they pass the gates, with a note on which gates they pass or fail.
+- **Bookmark scope — Agreed (2026-12-20):** any stock or ADR listed on a US exchange that files with the SEC. Safeguards for names outside the tech universe:
+  - Peers are found among **all SEC filers** by business-description similarity; their data is fetched too.
+  - Components or metrics that don't fit the business model (e.g., gross profit and EV for banks; EBIT for REITs; RPO for non-subscription firms) show **"not applicable"**, and their weight moves to the other components. The exact list is set at 3.1.
+  - An **"outside tech universe"** badge is shown.
+  - Such names **never enter the Discover ranking or the top-10 alerts**.
+  - Foreign-listed shares can't be bookmarked (patchy free data, no SEC filings).
+
+## Capex sustainability check — **Agreed** (principle 2026-12-07; measures and rules 2026-12-20)
+For companies that invest heavily (selected by capex intensity, not a hand-picked list), five questions test whether the spending is sustainable or has crossed a line:
+1. **Funded?** Can internal cash (operating cash flow − stock-based pay) pay for it, without debt and leases rising?
+2. **Earning a return?** Incremental return on invested capital, lagged 1–2 years, plus revenue per dollar of plant and equipment.
+3. **Backed by demand?** Is contracted future revenue (RPO) growing at least as fast as capex?
+4. **Honestly depreciated?** Capex vs depreciation, the implied asset life and its trend, and any disclosed useful-life changes.
+5. **Industry-wide overbuild?** Is total capex across the capex-heavy group growing far faster than its revenue?
+
+Why: research finds that sharp capex increases, fast asset growth and industry-wide investment booms tend to be followed by poor returns. Server useful-life choices also move reported profit by billions. Details and sources: research/1.3_value_investing_brief.md §3b.
+
+Proposed use (finalized at 1.5 / 3.4):
+- The fairer cash-flow measure (owner earnings) is used only when questions 1–2 are not red; otherwise raw FCF.
+- Red on 2+ questions → value-trap flag.
+- Traffic-light panel on the stock page.
+- The industry overbuild reading is shown once on the dashboard and passed to the sentiment module.
+
+**Agreed details (2026-12-20):**
+- **Who:** lights are shown for every company with data. The check *acts* (flag and adjustment switch) on the most capex-intensive ~20–25% of the universe by capex ÷ revenue, using the 3-year average or the latest 12 months, whichever is higher (catches new build-outs). Exact cutoff at 2.5.
+- **Measures:**
+  1. Funded: capex ÷ (operating cash flow − stock-based pay), latest 12 months and trend; change in net debt including leases.
+  2. Return: incremental ROIC (change in after-tax operating profit ÷ change in invested capital, investment lagged 1–3 years) vs a hurdle rate in the config ⚠️ (an assumption, calibrated in Phase 3); asset turnover (revenue ÷ gross plant and equipment) trend.
+  3. Demand: RPO growth vs capex growth.
+  4. Depreciation: capex ÷ depreciation; implied asset life (gross plant and equipment ÷ depreciation) and its trend; disclosed useful-life changes (from the Phase 4 filing reader).
+  5. Industry: total capex growth vs total revenue growth across the capex-heavy group.
+- **Missing data** shows grey, never a guessed color; 2+ grey → "insufficient data for capex check" note.
+- **Flag rule:** red on 2+ of questions 1–4 → value-trap flag. The owner-earnings adjustment is used only when questions 1 and 2 are not red (otherwise raw FCF). Question 5 is market-level context, shown once and passed to the sentiment module; it doesn't count toward any single company's flag.
+
+Red/amber/green lines are set from real data in Phase 3. Data coverage (RPO, leases, segments) is ⚠️ unconfirmed until step 2.4.
+
+## Universe
+*Open: decided at step 2.2.* Broad US tech above a market-cap floor, 200+ names.
+
+## Framework structure — **Agreed** (2026-12-07)
+```
+UNIVERSE (US tech above a size floor + bookmarks)
+  → 1. Entry gates (Discover only; bookmarks skip them but show which they fail)
+  → 2. Opportunity Index 0–100 (six components, adjustable weights)
+  → 3. Value-trap flags (cap or exclude)
+  → 4. Context beside the index, never changing the score:
+       Stabilization score · sentiment verdict · market/industry/company breakdown
+       · capex panel · reverse-DCF long-term-risk warning
+```
+
+## Eligibility gates
+Agreed gates (cutoffs calibrated at step 2.5):
+- **Size and liquidity floor** (Phase 2).
+- **Enough data:** a minimum share of the required fields is present and fresh.
+- **Punished:** the stock fell meaningfully more than its baselines.
+
+## Opportunity Index (0–100)
+Built from numbers only, with a visible breakdown by component and weights you can adjust.
+
+### Components — structure **Agreed**; metrics decided one at a time
+| Component | Test | Candidate metrics (to finalize) |
+|---|---|---|
+| **Punished** | Fell more than peers, industry, market? | Drawdown from peak; 3/6/12-month returns vs the three baselines. Also an entry gate; small weight in the index |
+| **Expectations** | Are analysts' numbers holding? | Direction and trend of EPS and revenue estimate revisions; direction of rating and target changes (analyst conviction folded in here, not a separate component) |
+| **Intact** | Has the business worsened? | Change in revenue growth, margin change, owner-earnings trend |
+| **Cheap** | Cheap vs peers, market, own history? | EV/EBIT, (FCF − SBC) yield, forward P/E; EV/gross profit for unprofitable firms |
+| **Quality** | Good, steady business? | Gross profit ÷ operating assets + 5-year gross-margin stability |
+| **Dilution** | Is the holders' share of the company shrinking? | Change in split-adjusted basic share count, per year over 3 years |
+
+#### Punished — partly agreed (2026-12-20)
+- **Baseline — Agreed:** the gate and the score compare the stock with the **market** (S&P 500). Industry and peer comparisons appear in the market/industry/company breakdown but don't drive the score. An industry or peer baseline would hide industry-wide sell-offs, which are the main target.
+- **Beta adjustment — Agreed:** expected move = beta × market move. Beta comes from 2 years of weekly returns and is pulled partway toward 1.0 to reduce estimation noise (exact formula at 3.1). The unadjusted figure is also shown. It can be switched off in the config.
+- **Price measure — Provisional default:** **excess decline since the 12-month high.** That is the stock's return from its highest close in the last 12 months to today, minus the beta-adjusted market return over the same dates. The 3/6/12-month returns are shown on the stock page as context. To be tested in the Phase 3 validation study against a 3/6/12-month blend and a 52-week-high variant. Stocks with less than 12 months of history use what's available, with a "short history" note.
+
+#### Expectations — Agreed (2026-12-20), weights inside the component set at 3.3
+Four parts:
+1. **EPS revision size:** change in next-12-months consensus EPS, measured against the share price (so EPS near zero or negative doesn't distort it).
+2. **Revision breadth:** (analysts revising up − analysts revising down) ÷ total analysts.
+3. **Latest earnings surprise:** actual vs consensus.
+4. **Revenue revisions:** from our own daily snapshots once they exist (no free revenue-estimate history).
+
+Plus **net rating changes** (upgrades − downgrades, last 90 days) at a small weight. **Target-price changes are displayed only**: targets get cut automatically in a sell-off, so scoring them would count the price fall again. Rating changes are **weighted by broker track record** (agreed 2026-12-20), like election models grading pollsters:
+- Each broker is graded on **call accuracy** (did stocks beat the market over the 6–12 months after its upgrades, and lag after its downgrades?), **target accuracy** (if target fields exist ⚠️) and **independence** (calls against consensus vs following the crowd).
+- Grades use **shrinkage**: every broker starts at "average" and moves toward its actual record only as its number of graded calls grows, so a lucky streak doesn't look like skill.
+- Only calls whose outcome window had already closed on the grading date count, so nothing leaks in from the future.
+- Each stock page shows a broker scorecard.
+- Grades firms, not individual analysts: free data has no per-analyst estimates. Paid per-analyst data is reconsidered at 2.6.
+- The Phase 3 study tests whether grade-weighting beats equal weighting.
+
+**Window:** starts with Yahoo's ~90-day estimate history. Once our own snapshots cover it, revisions are measured **since the stock's 12-month high**, the same window as Punished. That is the original "disconnect" idea: price change vs estimate change over the same period.
+**Thin coverage:** with fewer than 3 analysts, Expectations is left out for that stock, its weight is spread over the other components, and a "thin coverage" badge is shown.
+Can't be tested in the Phase 3 historical study (no free history of estimates); it rests on the research until our own data builds up. Field availability ⚠️ to confirm at 2.4.
+
+#### Intact — Agreed (2026-12-20)
+Measures **change** (has the business worsened?), scored against the **company's own past**. Peer comparison is shown on the stock page but not scored, so industry-wide damage (e.g., AI hitting all of software) still registers.
+- **Core:** change in revenue growth; change in gross and operating margin (percentage points, so loss-makers work too); change in owner-earnings margin (capex adjustment only when the D-010 capex check allows it).
+- **Early warnings:** billings growth (revenue + change in deferred revenue); RPO growth; receivables growing faster than sales. Missing fields are skipped, not guessed.
+- **Periods:** at least trailing-12-months vs the prior 12 months, plus the latest quarter vs the same quarter last year (against its recent trend) to catch fresh breaks. Quarter-vs-previous-quarter isn't used (seasonality).
+- **Forward-looking part — Agreed:**
+  - **Contracted revenue visibility (scored):** current RPO (next-12-month contracted revenue) growth vs revenue growth, and its coverage of next year's revenue. Mostly subscription/software firms; skipped where not reported.
+  - **Insider buying (scored, small weight):** opportunistic open-market purchases by insiders (outside their usual trading pattern), from SEC Form 4. Sales are ignored (no predictive evidence). It reflects management confidence rather than business performance; whether it stays inside Intact or becomes its own small signal is settled at 3.3.
+  - **Management guidance trend (staged):** raised / held / cut, extracted from 8-K earnings releases in Phase 4. Displayed first; scored only after extraction accuracy is verified.
+  - Not used: analysts' expected growth path (same analysts as Expectations).
+- Edge cases (settled at 3.1): acquisitions (a big jump in goodwill → "acquisition-distorted" note); one-off charges in operating margin.
+
+#### Cheap — Agreed (2026-12-20)
+- **Measures (blend of three, expressed as yields so negative or near-zero earnings rank last instead of blowing up):** EBIT/EV (trailing 12 months); (FCF − SBC)/EV; forward earnings yield (1 ÷ forward P/E). ⚠️ Consensus forward EPS usually excludes stock-based pay; the size of that distortion is measured at 3.1, with a fix if it matters.
+- **Compared with:** 50% rank across the whole universe + 50% rank vs close peers and industry. On a given day, ranking across the universe is equivalent to comparing with the market, because the market multiple is the same for every stock. The discount or premium to the S&P 500 is shown on the stock page.
+- **Own-history valuation:** shown as a band on the stock page, **not scored** (it rises automatically when the price falls, which Punished already counts).
+- **Companies with negative EBIT:** growth-adjusted EV / gross profit, i.e. compared with what firms growing at a similar pace trade at (a simple statistical fit across the universe). How these scores are put on the same scale as the profitable firms' scores is settled at 3.2.
+- Backtestable in the Phase 3 study, including whether the forward measure adds value.
+
+#### Quality — Agreed (2026-12-20)
+- **Main:** gross profit ÷ operating assets (total assets − cash and investments), so large cash piles don't make tech firms look less profitable. This departs slightly from Novy-Marx's plain gross profit ÷ total assets; the Phase 3 study tests both.
+- **Small part:** stability of gross margin over 5 years (the "safe" part of quality). Intact measures margin *change*; this measures *steadiness*.
+- ROIC is shown on the stock page, not scored (distorted by R&D expensing).
+
+#### Dilution — Agreed (2026-12-20)
+- Change in **split-adjusted basic** shares outstanding, per year over 3 years; the 1-year figure is shown. This captures stock-based pay net of buybacks, and share-funded acquisitions.
+- Basic, not diluted, shares: the diluted count moves with the share price under an accounting rule (the treasury-stock method), so it would shift just because the price fell.
+- Net payout yield is not used: buybacks that only offset stock pay would look generous, and it overlaps with Cheap.
+
+The "disconnect" is not a separate component. It comes from Punished scored together with Expectations, so the price fall isn't counted twice.
+
+Illustrative weights (not defaults; decided at 3.3): Punished 10, Expectations 25, Intact 20, Cheap 25, Quality 10, Dilution 10. (Quality & dilution split into two components on 2026-12-20, D-024.)
+
+### How metric choices are validated — **Agreed** (2026-12-20)
+Metric choices made in Phase 1 are **provisional defaults** based on published research. Step 3.5 becomes a full **validation study**, an *event study*:
+- Find every past moment a stock entered "punished" territory.
+- Record what each candidate metric said at that moment, using only data public on that date.
+- Check which metrics came before better 12-month market-beating recoveries.
+
+Rules:
+- The candidate list for each metric is fixed **before** testing.
+- Develop on an earlier period, confirm on a later one it wasn't chosen on.
+- The study can overturn any default.
+
+Stated limits:
+- **Survivorship bias:** free price data mostly omits delisted companies, which makes recovery look more common. Whether to pay for data that includes delisted companies is decided at 2.6.
+- **Few independent sell-off episodes.**
+- **Expectations can't be tested historically:** no free source has past consensus estimates. Only our own snapshots exist, from the first run onward.
+
+### Normalization and scoring
+*Open: step 3.2.*
+
+### Default weights
+*Open: step 3.3.*
+
+## Technical signals — **Agreed** (2026-12-07)
+Technical signals stay **outside** the Opportunity Index. They appear as:
+- A separate **Stabilization score (0–100)** beside the index, answering "has the selling stopped?". **Inputs — Agreed (2026-12-20):** moving-average distance (21-day ÷ 200-day average); 50-day slope flattening (small weight); strength vs industry over 1–3 months; volatility easing from its peak. Company-specific 12-1 momentum is not used (for sold-off stocks it mostly repeats the size of the fall).
+- A **falling-knife flag** that caps the index: price trend still sharply down **and** estimate revisions turning down and/or a recent negative earnings surprise.
+- A plain label on each stock, defined by **explicit rules — Agreed (2026-12-20)**; each label shows the rule it met. Cutoffs set from data at 2.5:
+  - *Still falling:* a new 1-month low within the last ~2 weeks, or the 50-day average still sloping down steeply.
+  - *Basing:* no new low for several weeks and the 50-day average flattening.
+  - *Recovering:* price above a rising 50-day average and clearly above its recent low.
+  - The Phase 3 study tests whether "Basing" and "Recovering" names actually recovered better than "Still falling" ones.
+- Display only (on the chart): 50/200-day averages, 1-month return, abnormal-volume markers.
+- Not used: RSI, chart patterns, accumulation/distribution.
+
+Why: recent losers tend to keep underperforming for 3–12 months, which works against the screen. That persistence is mostly driven by earnings news, and our Expectations test already filters on it. Inside the index, momentum would mostly cancel the "Punished" test. Most chart-based signals have weak evidence once corrected for over-testing. Timing can still be added to the ranking later with a weight slider. Details and sources: research/1.4_technical_analysis_brief.md.
+
+## Value-trap flags
+Agreed candidate flags. Rules, and whether each caps the index or excludes the name, are decided at step 3.4:
+- **Distress:** high leverage, or a short cash runway for loss-making firms.
+- **Capex sustainability:** red on 2+ of questions 1–4 (capex-heavy firms only; see the capex check).
+- **Falling knife:** price still falling sharply and estimates turning down.
+- **Earnings quality:** low Piotroski F-score, high Beneish M-score, or extreme accruals.
+
+## Sentiment (separate from the index)
+Explains why each top-ranked stock fell, citing sources, and checks the story against the numbers. It never changes the score. *Details open: Phase 4.*
+
+## Data sources
+*Open: Phase 2.*

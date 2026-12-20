@@ -1,0 +1,244 @@
+# Decisions log
+
+One entry per decision. Newest at the bottom. Entries marked "Settled in brief" came with the original project brief (CLAUDE.md, `<decided_already>`) and are reopened only if the data makes one unworkable.
+
+---
+
+## D-001 · Universe: broad US tech
+- **Date:** 2026-12-07
+- **Decision:** Screen broad US tech above a market-cap floor (200+ names), not a narrow index.
+- **Options considered:** Not discussed (settled in brief).
+- **Choice:** Broad universe. Exact industries, floor and ADR treatment are still open (step 2.2).
+- **Rationale:** A narrow index would miss mid-caps, where sentiment mispricing is often larger.
+- **Sources:** Project brief.
+
+## D-002 · Horizon: 12+ months
+- **Date:** 2026-12-07
+- **Decision:** Signals are judged for a 12+ month holding horizon.
+- **Options considered:** Not discussed (settled in brief).
+- **Choice:** 12+ months.
+- **Rationale:** Matches the goal of finding sentiment-driven mispricing that takes time to correct.
+- **Sources:** Project brief.
+
+## D-003 · Data: free first
+- **Date:** 2026-12-07
+- **Decision:** Use free sources first; consider a low-cost paid source only if free data fails a real requirement.
+- **Options considered:** Not discussed (settled in brief).
+- **Choice:** Free first. The paid-source question is decided at step 2.6.
+- **Rationale:** Keeps running cost near zero.
+- **Sources:** Project brief.
+
+## D-004 · Hosting: GitHub Actions + GitHub Pages
+- **Date:** 2026-12-07
+- **Decision:** Run daily after US market close on GitHub Actions; publish on GitHub Pages.
+- **Options considered:** Not discussed (settled in brief).
+- **Choice:** GitHub Actions + Pages. Repo visibility is still open (step 2.1).
+- **Rationale:** Free, no server to maintain, history kept in git.
+- **Sources:** Project brief.
+
+## D-005 · Alerts: email on new top-10 entrant
+- **Date:** 2026-12-07
+- **Decision:** Email when a ticker enters the top 10 that wasn't there in the previous run; also on run failure or >20% stale tickers.
+- **Options considered:** Not discussed (settled in brief).
+- **Choice:** As stated. The email provider is decided at step 5.2.
+- **Rationale:** Surfaces new candidates without daily checking.
+- **Sources:** Project brief.
+
+## D-006 · One numbers-only Opportunity Index (0–100)
+- **Date:** 2026-12-07
+- **Decision:** A single 0–100 index built from numbers only, with a visible component breakdown and adjustable weights. Sentiment is a separate section that explains, not scores.
+- **Options considered:** Not discussed (settled in brief).
+- **Choice:** As stated. Components, metrics and weights are open (steps 1.5, 3.1–3.3).
+- **Rationale:** Keeps the score reproducible and auditable; the AI narrative can't move the ranking.
+- **Sources:** Project brief.
+
+## D-007 · Two modes: Discover + Watchlist
+- **Date:** 2026-12-07
+- **Decision:** Besides the screen, the user can bookmark any stock and track it daily even if it fails the criteria.
+- **Options considered:** (a) Screen only, as in the original brief; (b) screen plus a user watchlist.
+- **Choice:** (b) Discover section (proactive screen) + Watchlist section (bookmarked names, always tracked, with a "qualifies / doesn't qualify because…" note).
+- **Rationale:** Covers names the user already has a view on; seeing why a familiar stock does or doesn't qualify is a useful check on the method.
+- **Follow-ups:** Bookmark scope (any stock vs US tech only) at 1.5; how bookmarks are added at Phase 5; sentiment for watchlist names at 4.2; watchlist alerts at 5.2.
+- **Sources:** User request, 2026-12-07.
+
+## D-008 · Core question reframed into five tests
+- **Date:** 2026-12-07
+- **Decision:** Adopt the reframed core question (see METHODOLOGY.md) with five tests: Punished, Intact, Expectations holding, Cheap, Not a trap.
+- **Options considered:** (a) Original framing: YTD decline, near 52-week low, fundamentals, disconnect, valuation, analysts; (b) reframed five tests, each measured once.
+- **Choice:** (b).
+- **Rationale:** Under (a), about 75% of the draft index rises automatically when price falls (price, valuation against its own history, analyst target upside, disconnect), which double-counts one fact. YTD resets every January. "Near the 52-week low" repeats the drawdown measure and favors falling knives. Flat 1–2 year estimates can't rule out long-term AI-disruption risk. Quality, balance sheet and dilution were missing.
+- **Sources:** Step 1.2 discussion. Supporting evidence comes in the 1.3/1.4 research briefs.
+
+## D-009 · Three-level baselines and move attribution
+- **Date:** 2026-12-07
+- **Decision:** Compare each stock against close peers (2–6 names), its industry and the market, and split its price move into market, industry and company-specific parts.
+- **Options considered:** (a) Market-only comparison; (b) peers + industry + market, with attribution.
+- **Choice:** (b). User proposal.
+- **Rationale:** Multiple baselines make "punished" fair, and attribution shows whether a move is macro, industry or company-specific. It also gives the sentiment module a numeric check on its narrative. The industry part is not removed from the Punished score, because industry-wide AI-fear selloffs are the main target.
+- **Open:** peer selection method, industry benchmarks, beta adjustment (steps 1.5 / Phase 2).
+- **Sources:** User request, 2026-12-07.
+
+## D-010 · Capex sustainability check (five questions)
+- **Date:** 2026-12-07
+- **Decision:** For capex-heavy firms, assess whether spending is sustainable with five questions: funded, earning a return, backed by demand, honestly depreciated, industry-wide overbuild.
+- **Options considered:** (a) Always use raw FCF; (b) always adjust FCF for growth capex (owner earnings); (c) a five-question diagnostic, with the capex adjustment applied only when the spending is funded and earning a return.
+- **Choice:** (c), agreed in principle. Exact metrics, thresholds and scoring links are finalized at 1.5 / 3.4.
+- **Rationale:** (a) penalizes productive build-outs; (b) forgives over-investment, which research links to poor returns. (c) gives the benefit of the doubt only when there's evidence for it, and makes the risk visible.
+- **Sources:** Titman, Wei & Xie (2004) JFQA; Cooper, Gulen & Schill (2008) JF; Hoberg & Phillips (2010) JF; Greenwood & Hanson (2015) QJE; Alphabet FY2023 10-K (useful-life change). Full list: research/1.3_value_investing_brief.md §3b.
+
+## D-011 · Technical signals: separate Stabilization score + falling-knife flag
+- **Date:** 2026-12-07
+- **Decision:** How technical signals enter the screen.
+- **Options considered:** (A) inside the Opportunity Index at 10–15%; (B) separate 0–100 Stabilization score beside the index, plus a falling-knife flag that caps the index; (C) flags only.
+- **Choice:** (B).
+- **Rationale:** Inside the index, momentum largely cancels "Punished" and rewards names already bouncing. Price momentum is mostly earnings momentum (already covered by the Expectations test). Most chart rules have weak evidence after data-snooping correction. B keeps "is it mispriced?" separate from "has the selling stopped?" and stays reversible via a weight slider.
+- **Sources:** Novy-Marx (2015) NBER WP 20984; Daniel & Moskowitz (2016) JFE; Avramov, Kaplanski & Subrahmanyam (2021) RFE; Sullivan, Timmermann & White (1999) JF; Jegadeesh & Titman (1993) JF; De Bondt & Thaler (1985) JF. Full list: research/1.4_technical_analysis_brief.md.
+
+## D-012 · Framework structure: gates → five components → flags → context
+- **Date:** 2026-12-07
+- **Decision:** Overall structure of the framework.
+- **Options considered:** (a) Original draft: five weighted components (valuation, fundamentals, disconnect 25% each; analysts 15%; price 10%); (b) four layers: entry gates → five components (Punished, Expectations, Intact, Cheap, Quality & dilution) → value-trap flags → context beside the index; (b) with changes.
+- **Choice:** (b).
+- **Rationale:** Maps the five tests from D-008 onto separate layers. The disconnect is no longer a standalone component, because that would count the price fall twice. Quality and dilution are added (missing from the draft; strong evidence). Timing and sentiment stay beside the index (D-011, D-006).
+- **Sources:** research/1.3 and 1.4 briefs.
+
+## D-013 · "Punished" = entry gate + small index weight
+- **Date:** 2026-12-07
+- **Decision:** How the size of the price fall enters.
+- **Options considered:** (a) gate + ~10% component; (b) gate only; (c) component only at 15–20%, no gate.
+- **Choice:** (a).
+- **Rationale:** Being sold off is the reason a name is on the list, so it gates eligibility. The ranking then mainly rewards why the fall looks wrong, not just the biggest fallers, while still separating a 40% drop from a 15% one.
+- **Sources:** Step 1.5 discussion; D-008 double-counting analysis.
+
+## D-014 · Analyst conviction folded into Expectations
+- **Date:** 2026-12-07
+- **Decision:** Whether analyst ratings and targets get their own component.
+- **Options considered:** (a) fold into Expectations (direction of rating and target changes only); (b) separate 10–15% component (ratings mix, target upside, changes).
+- **Choice:** (a).
+- **Rationale:** Same analysts as the estimates; ratings skew heavily toward Buy; target upside rises automatically when the price falls. Only the direction of changes adds new information.
+- **Sources:** Step 1.2 point 9; step 1.5 discussion.
+
+## D-015 · Punished baseline: market for gate and score
+- **Date:** 2026-12-20
+- **Decision:** Which baseline the Punished gate and score compare against.
+- **Options considered:** (a) market for gate/score, with industry and peers shown in the breakdown; (b) blend 50% market / 25% industry / 25% peers; (c) industry or peers only.
+- **Choice:** (a).
+- **Rationale:** Industry- or peer-relative baselines net out industry-wide sell-offs (e.g., AI fear across software), which are the main target. The blend tilts toward company-specific drops, which are more often real fundamental problems.
+- **Sources:** Step 1.5 discussion; D-009.
+
+## D-016 · Punished: beta-adjusted, beta pulled toward 1.0
+- **Date:** 2026-12-20
+- **Decision:** Whether the market comparison adjusts for each stock's market sensitivity.
+- **Options considered:** (a) beta-adjusted, with beta from 2 years of weekly returns pulled partway toward 1.0; (b) no adjustment.
+- **Choice:** (a). The unadjusted figure is shown too; it can be switched off in the config.
+- **Rationale:** Fairer to high-beta tech names. Pulling beta toward 1.0 is the standard fix for noisy estimates, because extreme betas drift back toward average.
+- **Sources:** Blume (1975), "Betas and Their Regression Tendencies," Journal of Finance ◦ (not re-checked this session).
+
+## D-017 · Provisional defaults now; historical validation study in Phase 3
+- **Date:** 2026-12-20
+- **Decision:** How to choose metrics given the user's wish to test which ones actually predict recovery.
+- **Options considered:** (a) evidence-based provisional defaults in 1.5, validated by an expanded event study in step 3.5 that can overturn any default; (b) leave choices open until a backtest; (c) research only, with a light check.
+- **Choice:** (a). First application: Punished price measure = excess decline since the 12-month high (provisional), to be tested against a 3/6/12-month blend and a 52-week-high variant.
+- **Rationale:** Keeps the build moving while letting data decide where it can. Candidate lists are fixed before testing, and results are confirmed on a later period, to limit over-testing.
+- **Limits:** survivorship bias in free price data (paid delisted-company data considered at 2.6); few independent sell-off episodes; no free history of analyst estimates, so Expectations can't be backtested; EDGAR fundamentals only from ~2009 ⚠️.
+- **Sources:** George & Hwang (2004) JF ✓; Sullivan, Timmermann & White (1999) JF ✓ (data-snooping); step 1.5 discussion.
+
+## D-018 · Peer selection: 10-K text similarity + user overrides
+- **Date:** 2026-12-20
+- **Decision:** How each stock's 2–6 closest peers are chosen.
+- **Options considered:** (a) industry label (Yahoo/SIC) + closest market cap; (b) highest return correlation; (c) 10-K business-description similarity (Hoberg & Phillips method on fresh EDGAR filings), with user overrides and (a) as fallback.
+- **Choice:** (c).
+- **Rationale:** Business-description similarity is the best-supported free way to identify real competitors. Fixed labels are too broad for tech. Correlation-based peers are circular for the market/industry/company breakdown (D-009). Investor co-search peers (Lee, Ma & Wang 2015) performed best in research, but the SEC search logs they need appear to be no longer published ⚠️ NEEDS CONFIRMATION. GICS is proprietary.
+- **Details:** Refreshed yearly per 10-K; 20-F business section for foreign filers; fallback to (a) for firms without a usable filing; overrides in config; the Hoberg-Phillips TNIC file (free, coverage to 2023, terms unconfirmed ⚠️) used only as a cross-check.
+- **Sources:** Hoberg & Phillips (2016), "Text-Based Network Industries and Endogenous Product Differentiation," JPE ◦; Hoberg-Phillips Data Library https://hobergphillips.tuck.dartmouth.edu/tnic_basedata.html; Lee, Ma & Wang (2015) JFE 116(2) ✓ https://ideas.repec.org/a/eee/jfinec/v116y2015i2p410-431.html; Bhojraj, Lee & Oler (2003) JAR 41(5) ✓ https://ideas.repec.org/a/bla/joares/v41y2003i5p745-774.html
+
+## D-019 · Expectations component: four parts, rating changes scored, targets shown, matched window
+- **Date:** 2026-12-20
+- **Decision:** Contents, analyst-action treatment, window and thin coverage for Expectations.
+- **Options considered:** Contents: (a) four parts / (b) EPS revision size only / (c) breadth only. Analyst actions: (a) net rating changes scored at a small weight, targets displayed / (b) score both / (c) display only. Window: (a) Yahoo 90-day history, then since the 12-month high once our snapshots exist; <3 analysts → component left out with a badge / (b) fixed 90 days, thin coverage = neutral 50.
+- **Choice:** (a), (a), (a). Weighting rating changes by analyst/broker track record was requested by the user; how to do it is decided separately (next entry).
+- **Rationale:** Revisions and earnings surprises predict returns and drive momentum. Rating changes carry information; levels mostly don't. Target prices follow the share price, so scoring them would double-count the fall. Matching the window to Punished implements the original disconnect idea. A fake neutral score would lift thinly covered names.
+- **Sources:** Chan, Jegadeesh & Lakonishok (1996) JF ✓; Jegadeesh, Kim, Krische & Lee (2004) JF ✓; Barber, Lehavy & Trueman (2010) Financial Management ✓; Brav & Lehavy (2003) JF ✓; Novy-Marx (2015) NBER WP 20984 ✓. yfinance field names ⚠️ NEEDS CONFIRMATION at 2.4.
+
+## D-020 · Analyst quality: free broker scorecard weights rating changes
+- **Date:** 2026-12-20
+- **Decision:** How to grade analyst quality (user's pollster-rating idea) and use it.
+- **Options considered:** (a) free broker scorecard (call accuracy, target accuracy, independence; shrinkage toward average) weighting rating changes; (b) (a) + paid per-analyst EPS accuracy data now; (c) no grading.
+- **Choice:** (a). Paid per-analyst data reconsidered at 2.6 with the other paid-data questions.
+- **Rationale:** Analyst skill differs measurably, and the market under-weights accurate but little-known analysts. Free data has dated broker-level rating changes but no individual estimates. Shrinkage prevents lucky streaks from looking like skill; using only completed outcome windows prevents look-ahead. Testable in the Phase 3 study.
+- **Limits:** grades firms, not people; rating-history depth and target fields in yfinance ⚠️ NEEDS CONFIRMATION at 2.4; the celebrity-analyst effect weakened after 2003 in later work.
+- **Sources:** Stickel (1992) JF 47(5) ✓ https://ideas.repec.org/a/bla/jfinan/v47y1992i5p1811-36.html; Clement (1999) JAE 27(3) ✓ https://ideas.repec.org/a/eee/jaecon/v27y1999i3p285-303.html; Gleason & Lee (2003) The Accounting Review 78(1) ✓; Hilary (2014) working paper (celebrity effect fades) https://unine.ch/iaf/wp-content/uploads/sites/38/UNINE_IAF_DAR2014_hilary_add.pdf
+
+## D-021 · Intact: core + early warnings, TTM + latest quarter, own-past baseline
+- **Date:** 2026-12-20
+- **Decision:** Measures, periods and baseline for the Intact component.
+- **Options considered:** Measures: (a) core three / (b) core + early warnings (billings, RPO, receivables vs sales) / (c) revenue and margins only. Periods: (a) TTM change + latest-quarter year-over-year check / (b) annual only / (c) quarter vs previous quarter. Baseline: (a) own past, peers shown / (b) peer-relative / (c) blend.
+- **Choice:** (b), (a), (a). The user also asked for a forward-looking part; decided separately (next entry).
+- **Rationale:** A break in growth, not its level, is the warning sign (investors over-extrapolate growth). AI damage shows in billings and contracted revenue before reported revenue. Year-over-year comparisons cancel seasonality. A peer-relative baseline would hide industry-wide deterioration.
+- **Sources:** Lakonishok, Shleifer & Vishny (1994) JF ✓ https://ideas.repec.org/a/bla/jfinan/v49y1994i5p1541-78.html; Abarbanell & Bushee (1997) JAR ✓ https://econpapers.repec.org/RePEc:bla:joares:v:35:y:1997:i:1:p:1-24 and (1998) TAR; Lev & Thiagarajan (1993) JAR ◦; Dorey, Kim & Shin (2017) Managerial Finance ✓ (returns faded post-publication) https://www.emerald.com/insight/content/doi/10.1108/MF-05-2016-0142/full/html; deferred-revenue evidence via secondary citation ⚠️.
+
+## D-022 · Intact forward-looking part: contracted revenue, insider buying, staged guidance
+- **Date:** 2026-12-20
+- **Decision:** Which forward-looking inputs Intact uses (user requested a forward-looking part).
+- **Options considered:** (1) contracted revenue visibility (current RPO growth vs revenue, coverage); (2) management guidance trend from 8-K releases; (3) analysts' expected growth path (next 12 months vs last 12 months); (4) opportunistic insider buying (Form 4).
+- **Choice:** Score (1) and (4); build (2) in Phase 4, displayed first and scored only after extraction accuracy is verified; (3) not used.
+- **Rationale:** Adds information about the future from sources independent of the analysts already used in Expectations: signed contracts, management's own money, and management's outlook. Insider purchases have strong evidence (opportunistic trades ≈0.8%/month; sales uninformative) and are backtestable from free Form 4 history.
+- **Sources:** Cohen, Malloy & Pomorski (2012) JF 67(3) ✓ https://econpapers.repec.org/RePEc:bla:jfinan:v:67:y:2012:i:3:p:1009-1043; Lakonishok & Lee (2001) RFS 14(1) ✓ https://ideas.repec.org/a/oup/rfinst/v14y2001i1p79-111.html; Patell (1976), Penman (1980) on guidance ◦; Michel (2014) working paper on overreaction to guidance ⚠️.
+
+## D-023 · Cheap: three-yield blend, 50% universe / 50% peers, growth-adjusted EV/GP fallback
+- **Date:** 2026-12-20
+- **Decision:** Measures, comparison basis and loss-maker fallback for Cheap.
+- **Options considered:** Measures: (a) EBIT/EV + (FCF−SBC)/EV + forward earnings yield / (b) EBIT/EV only / (c) EBIT/EV + (FCF−SBC)/EV. Comparison: (a) 50% universe rank + 50% peers/industry, own history shown only / (b) thirds incl. own history / (c) peers/industry only. Fallback: (a) growth-adjusted EV/gross profit / (b) EV/sales / (c) omit Cheap for loss-makers.
+- **Choice:** (a), (a), (a).
+- **Rationale:** EBIT/EV has the strongest evidence; FCF − SBC charges for stock-based pay; the forward yield addresses stale trailing earnings after shocks. Ranking across the universe equals a market comparison on any given day and catches whole-industry cheapness; within-industry comparison has the strongest predictive evidence. Own history would double-count the price fall. Gross profit is the most meaningful top line for loss-makers, and the growth adjustment avoids labelling slow growers cheap.
+- **Open:** size of the adjusted-EPS/SBC distortion in the forward measure ⚠️ (3.1).
+- **Sources:** Loughran & Wellman (2011) JFQA ✓; Gray & Carlisle (2012) ✓; Asness, Porter & Stevens (2000) ✓; Novy-Marx (2013) JFE ◦; Lev & Srivastava (2022) CFR ✓. See research/1.3_value_investing_brief.md.
+
+## D-024 · Quality and Dilution: separate components; GP/operating assets + stability; share-count change
+- **Date:** 2026-12-20
+- **Decision:** Quality measure, dilution measure, and whether they form one component or two.
+- **Options considered:** Quality: (a) gross profit ÷ operating assets + 5-year margin stability / (b) gross profit ÷ total assets / (c) ROIC. Dilution: (a) change in split-adjusted basic shares, per year over 3 years / (b) net payout yield / (c) both. Structure: (a) two components (six in total) / (b) one combined.
+- **Choice:** (a), (a), (a). Amends D-012: the index now has six components.
+- **Rationale:** Gross profitability predicts returns about as well as value; removing cash from assets avoids penalizing cash-rich tech (departure from the paper, tested in Phase 3). Stability adds the "safe" part of quality. Share-count change is among the strongest return predictors and captures stock-based pay net of buybacks; basic shares avoid price-driven swings in the diluted count. Payout yield rewards buybacks that merely offset stock pay. A separate slider lets dilution be weighted on its own.
+- **Sources:** Novy-Marx (2013) JFE 108(1) ✓ https://econpapers.repec.org/RePEc:eee:jfinec:v:108:y:2013:i:1:p:1-28; Asness, Frazzini & Pedersen (2019) RAST 24(1) ✓ https://link.springer.com/10.1007/s11142-018-9470-2; Hou, Mo, Xue & Zhang (2019) NBER WP 26060 ✓ (critique); Pontiff & Woodgate (2008) JF 63(2) ✓ https://ideas.repec.org/a/bla/jfinan/v63y2008i2p921-945.html; Boudoukh, Michaely, Richardson & Roberts (2007) JF 62(2) ✓ https://econpapers.repec.org/RePEc:bla:jfinan:v:62:y:2007:i:2:p:877-915
+
+## D-025 · Bookmark scope: any US-listed SEC filer, with safeguards
+- **Date:** 2026-12-20
+- **Decision:** Which stocks can be bookmarked to the Watchlist.
+- **Options considered:** (a) US-listed tech only; (b) any US-listed stock/ADR filing with the SEC, with safeguards; (c) any stock worldwide.
+- **Choice:** (b).
+- **Rationale:** Meets the user's request to follow any stock while staying honest. Price-based parts work for all stocks. Peers come from all SEC filers by business-description similarity. Metrics that don't fit a business model (banks, REITs, non-subscription firms) show "not applicable" instead of a misleading score. Non-tech names never enter the Discover ranking or alerts. Option (c) would mostly produce blank scores (no SEC filings, patchy free data).
+- **Open:** exact list of "not applicable" metrics by business type (3.1).
+- **Sources:** Step 1.5 discussion; D-007, D-018.
+
+## D-026 · Stabilization score: four inputs; labels by explicit rules
+- **Date:** 2026-12-20
+- **Decision:** Inputs to the Stabilization score and how the Still falling / Basing / Recovering labels are defined.
+- **Options considered:** Inputs: (a) moving-average distance, 50-day slope (small weight), strength vs industry 1–3 months, volatility easing / (b) (a) + company-specific 12-1 momentum / (c) moving-average distance only. Labels: (a) bands of the score / (b) explicit rules.
+- **Choice:** (a) and (b).
+- **Rationale:** Each input answers a different part of "has the selling stopped?"; momentum would mostly repeat the size of the fall. Explicit rules make each label explainable. Price-only, so fully backtestable in Phase 3.
+- **Sources:** Avramov, Kaplanski & Subrahmanyam (2021) RFE ✓; Sullivan, Timmermann & White (1999) JF ✓; Asness, Porter & Stevens (2000) ✓; Daniel & Moskowitz (2016) JFE ✓; Blitz, Huij & Martens (2011) JEF ◦. See research/1.4_technical_analysis_brief.md.
+
+## D-027 · Capex check: who, measures, flag rule
+- **Date:** 2026-12-20
+- **Decision:** Concrete measures and rules for the capex sustainability check (D-010).
+- **Options considered:** Who: (a) top ~20–25% by capex intensity / (b) fixed cutoff / (c) hand-picked list. Measures: (a) proposed set incl. incremental ROIC / (b) drop incremental ROIC. Flag rule: (a) 2+ reds on questions 1–4, adjustment only if 1 and 2 aren't red, question 5 as context / (b) 2+ reds on all five / (c) funding red alone.
+- **Choice:** (a), (a), (a).
+- **Rationale:** A relative cutoff adapts and catches new build-outs. Incremental ROIC is the most direct test of whether spending pays off. Counting the industry-wide reading would penalize every heavy spender together in a boom. Funding alone would miss well-funded empire building (Titman, Wei & Xie 2004).
+- **Assumptions:** incremental-ROIC hurdle rate ⚠️ is a config assumption calibrated in Phase 3; RPO, lease and segment coverage ⚠️ to confirm at 2.4.
+- **Sources:** See D-010 and research/1.3_value_investing_brief.md §3b.
+
+## D-028 · Phase 1 approved
+- **Date:** 2026-12-20
+- **Decision:** Close Phase 1 (methodology) and move to Phase 2 (data audit and calibration).
+- **Choice:** Approved by user after the Phase 1 recap. Open items carried forward are listed in the recap and in CLAUDE.md.
+- **Sources:** —
+
+## D-029 · Repo visibility: public, with safeguards
+- **Date:** 2026-12-20
+- **Decision:** Public or private GitHub repo (account igoreflor1990).
+- **Options considered:** (a) public repo, free Pages and Actions, with safeguards; (b) private repo + GitHub Pro (paid; price not shown on GitHub's pricing page, ~$4/month per secondary sources ⚠️).
+- **Choice:** (a).
+- **Rationale:** On Free, Pages requires a public repo. On Pro, the Pages site is still public (private publishing needs an organization on Enterprise Cloud), so paying would only hide code and data history. Public repos get unlimited free standard Actions minutes. The 60-day inactivity rule for scheduled workflows in public repos is avoided by the daily data commits (confirmed in GitHub docs).
+- **Safeguards:** "don't index" tag on the site; secrets only in GitHub's encrypted settings, never in files; commits use the GitHub no-reply email; a config switch to hide the Watchlist section from the public site (default decided in Phase 5).
+- **Sources:** https://docs.github.com/en/get-started/learning-about-github/githubs-plans ; https://github.com/pricing ; https://docs.github.com/en/billing/concepts/product-billing/github-actions ; https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows
