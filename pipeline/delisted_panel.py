@@ -118,14 +118,14 @@ def clean_mcap(p: pd.DataFrame, window: int = 7, limit: float = 2.5) -> pd.DataF
     """Remove market-cap spikes and dips from share-count unit errors or share counts not yet updated after a split.
 
     A month's market cap is dropped (NaN, so never eligible that month) when it is more than `limit`× above or below
-    the company's centred 7-month median, or its implied share count is more than 4× the company's
-    median (persistent unit errors); the 12-month peak is then recomputed from the cleaned monthly values.
+    the company's trailing 7-month median (this month and the 6 before), or its implied share count is more than 4× the company's
+    median so far (persistent unit errors); the 12-month peak is then recomputed from the cleaned monthly values.
     """
     p = p.sort_values(["symbol", "month"]).copy()
-    med = p.groupby("symbol").mcap.transform(lambda s: s.rolling(window, center=True, min_periods=3).median())
+    med = p.groupby("symbol").mcap.transform(lambda s: s.rolling(window, min_periods=3).median())  # trailing: no later data (RT-audit)
     r = p.mcap / med
     sh = p.mcap / p.price_split_adj                       # implied share count
-    infl = sh / sh.groupby(p.symbol).transform("median") > 4   # persistent unit errors (e.g. STX 2015, ON 2012)
+    infl = sh / sh.groupby(p.symbol).transform(lambda x: x.expanding(min_periods=1).median()) > 4  # median to date only   # persistent unit errors (e.g. STX 2015, ON 2012)
     bad = (r > limit) | (r < 1 / limit) | infl
     p["mcap_spike_removed"] = bad
     p.loc[bad, "mcap"] = np.nan
