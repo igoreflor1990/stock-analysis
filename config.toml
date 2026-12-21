@@ -70,3 +70,31 @@ window_days = 182
 min_value_usd = 25000
 who = "officers_and_directors"   # funds that are only 10% holders are excluded
 exclude_routine = true           # same insider, same month, each of the prior 3 years
+
+[peers]  # D-018, D-048
+method = "tfidf"          # D-048: distinctive words weighted more (vs "binary", original Hoberg & Phillips)
+max_doc_share = 0.25      # words used by more than this share of companies are dropped (generic language)
+n_peers = 5               # D-048: fixed 5 most similar companies
+weak_below = 0.10         # 'weak peers' label when the best match scores below this
+# overrides: add = { ADBE = ["FIG"] }, remove = { NVDA = ["SHAZ"] }
+add = {}
+remove = {}
+
+[cheap]  # D-023, D-049
+sbc_tax_rate = 0.21                 # forward yield minus after-tax stock-based pay / market cap
+debt_fallback_gap_vs_mcap = 0.05    # use Yahoo debt (minus leases) when SEC debt falls short by more than this share of market cap
+leases_in_ev = false                # EBIT already bears operating-lease cost
+universe_weight = 0.5               # rank across the universe
+relative_weight = 0.5               # rank of (peer gap + industry gap) / 2
+
+[quality]  # D-024, D-050
+operating_assets = "total_assets - cash - short_and_long_term_investments"   # goodwill stays in
+gm_stability_min_years = 3
+gm_stability_max_years = 5
+
+[dilution]  # D-024, D-050
+window_years = 3
+recent_listing_years = 4          # first SEC periodic report within this many years → measure since listing
+min_quarters_since_listing = 4
+too_new = "neutral"               # median score + 'too new to measure' label (relaxes D-039 for this case only)
+stale_sec_days = 456              # older SEC fiscal-year share data → Yahoo annual basic shares, labelled

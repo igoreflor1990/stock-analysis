@@ -34,7 +34,8 @@ Note: industry-wide selloffs (e.g., AI-disruption fear across software) are the 
 
 **How close peers are chosen — Agreed (2026-12-20):**
 - Peers are ranked by how similar their **10-K business descriptions** are (the Hoberg & Phillips text-similarity method, computed on fresh EDGAR filings and refreshed yearly when the 10-K is filed).
-- The 2–6 most similar companies from the universe plus the watchlist become peers (exact cutoff at 3.1).
+- **The 5 most similar companies** from the universe plus the watchlist become peers (D-048). Similarity weights distinctive words more (TF-IDF: "lithography" counts more than "customers"), and words used by a quarter or more of companies are ignored. If even the best match is weak (score below 0.10), the stock page says "weak peers". Text comes from the latest annual report's business section; Yahoo's business summary is a labelled fallback for the few reports that can't be read.
+- Check (2026-12-20): a stock's top-5 peers share its Yahoo industry about half the time (16% by chance), and their weekly returns move together at 0.45 (random pair 0.22). Examples: Paycom → Paylocity, ADP, Paychex, Bill, Workday; ASML → KLA, Onto, Photronics, Ichor, Qnity.
 - Foreign filers use their 20-F business section. Firms without a usable filing (e.g., very recent IPOs) fall back to the same industry label + closest market cap.
 - **User overrides** (add or remove peers) live in the config file.
 - Each stock page lists its peers with similarity scores. Stocks that "move most like" it are shown as context but are **not** used to pick peers: choosing by co-movement would make the company-specific part of a fall look small by construction.
@@ -165,21 +166,31 @@ Measures **change** (has the business worsened?), scored against the **company's
 - Total RPO is used (not the 12-month portion, which only 9 companies tag).
 
 #### Cheap — Agreed (2026-12-20)
-- **Measures (blend of three, expressed as yields so negative or near-zero earnings rank last instead of blowing up):** EBIT/EV (trailing 12 months); (FCF − SBC)/EV; forward earnings yield (1 ÷ forward P/E). ⚠️ Consensus forward EPS usually excludes stock-based pay; the size of that distortion is measured at 3.1, with a fix if it matters.
+- **Measures (blend of three, expressed as yields so negative or near-zero earnings rank last instead of blowing up):** EBIT/EV (trailing 12 months); (FCF − SBC)/EV; forward earnings yield (1 ÷ forward P/E). (Resolved in D-049: forward yield is adjusted for stock pay.) Consensus forward EPS usually excludes stock-based pay; the size of that distortion is measured at 3.1, with a fix if it matters.
 - **Compared with:** 50% rank across the whole universe + 50% rank vs close peers and industry. On a given day, ranking across the universe is equivalent to comparing with the market, because the market multiple is the same for every stock. The discount or premium to the S&P 500 is shown on the stock page.
 - **Own-history valuation:** shown as a band on the stock page, **not scored** (it rises automatically when the price falls, which Punished already counts).
 - **Companies with negative EBIT:** growth-adjusted EV / gross profit, i.e. compared with what firms growing at a similar pace trade at (a simple statistical fit across the universe). How these scores are put on the same scale as the profitable firms' scores is settled at 3.2.
+- **Formulas — Agreed (D-049):**
+  - *Enterprise value* = market cap + total debt − cash and short-term investments, from the latest SEC balance sheet. Operating leases are left out (operating profit already bears their cost). Where SEC tags clearly miss debt (gap over 5% of market cap), Yahoo's total debt minus leases is used, labelled.
+  - *EBIT/EV*: operating profit over 12 months with impairments added back (as in Intact).
+  - *(FCF − SBC)/EV*: operating cash flow − capex − stock-based pay.
+  - *Forward yield*: next-12-months consensus EPS ÷ price, minus after-tax stock-based pay (21% tax) ÷ market cap, because consensus EPS leaves stock pay out (median 17% of forward earnings). Foreign EPS converted at the latest exchange rate.
+  - *Vs peers and industry*: each yield minus the median of the 5 peers and minus the industry median (excluding the stock), averaged, then ranked across the universe.
+  - *Unprofitable fallback*: EV/gross profit vs the universe-wide fit of EV/gross profit on revenue growth (6.7× at 0% growth, 10.5× at 30%; growth explains only ~11% of the spread, so it's a rough guide).
+- **Worked example (Adobe, 2026-12-18):** EV $78.9B; EBIT/EV 11.7%, (FCF − SBC)/EV 10.8%, adjusted forward yield 10.1%: 91st–97th percentile of the universe, 3.6–9.3 points above peers and industry.
 - Backtestable in the Phase 3 study, including whether the forward measure adds value.
 
 #### Quality — Agreed (2026-12-20)
 - **Main:** gross profit ÷ operating assets (total assets − cash and investments), so large cash piles don't make tech firms look less profitable. This departs slightly from Novy-Marx's plain gross profit ÷ total assets; the Phase 3 study tests both.
 - **Small part:** stability of gross margin over 5 years (the "safe" part of quality). Intact measures margin *change*; this measures *steadiness*.
 - ROIC is shown on the stock page, not scored (distorted by R&D expensing).
+- **Formulas — Agreed (D-050):** operating assets = total assets − cash, short-term and long-term investments; goodwill stays in (what a company paid for acquisitions is capital it put to work). Steadiness = standard deviation of annual gross margin over the latest 3–5 years (below 3 years Quality uses the main measure alone). Yahoo fills gross profit where SEC lacks it, labelled. Example: Adobe 0.95 (gross profit $23.2B ÷ operating assets $24.3B), margin varied 0.7 points over 5 years.
 
 #### Dilution — Agreed (2026-12-20)
 - Change in **split-adjusted basic** shares outstanding, per year over 3 years; the 1-year figure is shown. This captures stock-based pay net of buybacks, and share-funded acquisitions.
 - Basic, not diluted, shares: the diluted count moves with the share price under an accounting rule (the treasury-stock method), so it would shift just because the price fell.
 - Net payout yield is not used: buybacks that only offset stock pay would look generous, and it overlaps with Cheap.
+- **Edge cases — Agreed (D-050):** splits are adjusted, but spin-offs that Yahoo logs as "splits" are not. Companies listed in the last 4 years (IPOs, spin-offs) are measured from their first full quarter after listing, annualized, because pre-IPO share counts leave out preferred stock that converts at the IPO. With fewer than 4 quarters since listing the score is neutral (median) and labelled "too new to measure". Where SEC share data is stale, Yahoo's annual share counts are used, labelled. The latest quarter vs a year earlier is shown for freshness (e.g., Salesforce −14% after its 2026 buyback, while the 3-year rate is −1.4%/yr).
 
 The "disconnect" is not a separate component. It comes from Punished scored together with Expectations, so the price fall isn't counted twice.
 
@@ -195,6 +206,7 @@ Rules:
 - The candidate list for each metric is fixed **before** testing.
 - Develop on an earlier period, confirm on a later one it wasn't chosen on.
 - The study can overturn any default.
+- Guard against over-tuning (D-051): the most recent period is held out and touched only for final confirmation; parameters are chosen by walk-forward tests (fit on the past, test on the next period); each question tries a small, pre-listed set of variants; every variant tried is logged, so a result can be judged against how many were tried.
 
 Stated limits:
 - **Survivorship bias:** Yahoo omits delisted companies, which would make recovery look more common. Addressed with Tiingo's free delisted-company prices (D-041); one paid month ($30) may be bought at 3.5 if the free limits make the study too slow.

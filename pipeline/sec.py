@@ -92,6 +92,7 @@ CONCEPTS = {
                 ("us-gaap", "Depreciation"),
                 ("ifrs-full", "AdjustmentsForDepreciationAndAmortisationExpense"), ("ifrs-full", "DepreciationAndAmortisationExpense")],
     "basic_shares": [("us-gaap", "WeightedAverageNumberOfSharesOutstandingBasic"),
+                     ("us-gaap", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"),
                      ("ifrs-full", "WeightedAverageShares")],
     "cash_and_st_inv": [("us-gaap", "CashCashEquivalentsAndShortTermInvestments"),
                         ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"),
