@@ -203,6 +203,9 @@ Tested 2012–2021, confirmed on 2022–2023; companies that stopped trading are
 - **Chart signals** (momentum, moving averages, RSI, Stabilization labels) did not predict 12-month results; they stay a separate, descriptive timing score. Very volatile punished stocks had far more big further losses.
 - **Default weights:** Expectations, Intact, Cheap, Quality, Dilution 20% each (equal weights: the honest choice while differences are this noisy). Value-trap rules are labels until the full test with delisted companies.
 
+### Final history check (2026-12-21; D-055 to D-057)
+With 331 companies that stopped trading added, the screen did not beat the tech universe overall; punished small and mid-size tech stocks did worse than the rest. Among companies worth $10B or more the picture was better (2012–2023: the top punished names beat other large caps by about 5 points a year), so Discover now ranks only companies worth $10B or more (top 10). On the untouched 2024–2025 check those picks beat other large caps by 6.4 points on average, but in only 11 of 23 monthly groups, which misses the bar set in advance. **Plainly: a research shortlist with no consistent proven edge.** From the first live run, each day's top 10 is recorded and compared with large-cap tech, which is the real test.
+
 ### How metric choices are validated — **Agreed** (2026-12-20)
 Metric choices made in Phase 1 are **provisional defaults** based on published research. Step 3.5 becomes a full **validation study**, an *event study*:
 - Find every past moment a stock entered "punished" territory.
