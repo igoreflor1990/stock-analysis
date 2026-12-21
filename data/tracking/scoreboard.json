@@ -1,0 +1,68 @@
+{
+ "as_of": "2026-12-21",
+ "rules_version": "D-060",
+ "rules": {
+  "discover_top10": "The live Discover screen (D-056): companies >= $10B, punished gate, all components present, excluding the most volatile fifth and acquisition-distorted names; top 10 by the D-054 index.",
+  "punished_large": "Every company >= $10B whose beta-adjusted fall from its 12-month high vs the S&P 500 is 25% or more (the gate alone; the control rule).",
+  "earnings_dip": "punished_large, share count up no more than 2% over a year, and the latest quarter's diluted EPS below the same quarter a year earlier (A42, D-058; failed outside tech, D-059).",
+  "shrinking_shares": "punished_large and the share count lower than a year earlier (net buybacks).",
+  "estimates_holding": "punished_large and analysts' next-fiscal-year EPS estimate today at or above its level 90 days earlier (price fell, expectations did not). No history test possible on free data.",
+  "insider_buying": "punished_large and at least one officer or director bought >= $25k of stock on the open market in the last 6 months, routine buyers excluded (D-047)."
+ },
+ "benchmark": "Equal-weight average of every eligible tech company >= $10B that month (same-size peers).",
+ "decision_rule": "A rule earns 'high confidence' only when at least 24 non-late monthly cohorts have matured at 12 months, its mean 12-month excess over same-size peers is at least +3 points, the Newey-West t is at least 2, it is ahead in at least 60% of cohorts, and the 24-month excess (where matured) has the same sign. Interim readings are descriptive only: no rule is promoted or dropped early on them.",
+ "summary": {},
+ "cohorts": [
+  {
+   "cohort": "2026-11-30",
+   "late": true,
+   "rule": "discover_top10",
+   "horizon": "to_date",
+   "n": 10,
+   "ret": -0.048,
+   "bench": 0.0485,
+   "excess": -0.0964
+  },
+  {
+   "cohort": "2026-11-30",
+   "late": true,
+   "rule": "punished_large",
+   "horizon": "to_date",
+   "n": 73,
+   "ret": 0.0419,
+   "bench": 0.0485,
+   "excess": -0.0066
+  },
+  {
+   "cohort": "2026-11-30",
+   "late": true,
+   "rule": "earnings_dip",
+   "horizon": "to_date",
+   "n": 8,
+   "ret": 0.0569,
+   "bench": 0.0485,
+   "excess": 0.0084
+  },
+  {
+   "cohort": "2026-11-30",
+   "late": true,
+   "rule": "shrinking_shares",
+   "horizon": "to_date",
+   "n": 37,
+   "ret": 0.0064,
+   "bench": 0.0485,
+   "excess": -0.0421
+  },
+  {
+   "cohort": "2026-11-30",
+   "late": true,
+   "rule": "insider_buying",
+   "horizon": "to_date",
+   "n": 21,
+   "ret": -0.0089,
+   "bench": 0.0485,
+   "excess": -0.0574
+  }
+ ],
+ "exits_to_review": []
+}

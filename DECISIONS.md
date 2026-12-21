@@ -490,3 +490,22 @@ One entry per decision. Newest at the bottom. Entries marked "Settled in brief" 
 - **Result:** A42 −2.8 points a year at 12 months (t −1.35, positive in 4 of 14 years, precision 0.44; 3,172 events, 321 companies); 24 months −4.6. It did not beat the BASE rows it doesn't flag (+0.7, t 0.42). BASE itself −3.2 (t −1.46). Without companies that stopped trading −2.5; 2012–2021 −2.5; 2022–2025 −3.6; no sector clearly positive (best: Energy +1.7, t 0.94). **Fail** on every pre-set criterion.
 - **Reading:** "punished large caps rebound" and "earnings-dip large caps rebound" did not carry outside tech. The tech result was either specific to tech's 2012–2023 growth decade or the product of the ~400-rule search; the data can't tell which. Both clean test sets (tech 2024–25, non-tech 2012–25) are now used; any further historical search has no untouched data left to confirm it.
 - **Status of the live screen (unchanged until the user decides):** D-056 setup with honest labelling; no rule has earned "high confidence".
+
+## D-060 · Live forward tracking of six pre-registered rules
+- **Date:** 2026-12-21
+- **Decision:** How to get trustworthy evidence now that both untouched historical test sets are used (D-057, D-059).
+- **Options considered:** (A) record each rule's picks every month-end before their returns exist, and score them as time passes (free, slow, can't be curve-fitted); (B) buy analyst-estimate history to test the "price fell, estimates held" idea directly (costs money); (C) keep searching the same history (rejected: nothing clean left to confirm a find).
+- **Choice:** (A), chosen by the user on 2026-12-21.
+- **Rules (frozen; changing one means a new name and a new start date):**
+  - `discover_top10`: the live D-056 Discover screen.
+  - `punished_large`: every company ≥ $10B passing the punished gate (control).
+  - `earnings_dip`: A42 (D-058); kept so the live record can confirm or bury it.
+  - `shrinking_shares`: punished_large with fewer shares than a year earlier.
+  - `estimates_holding`: punished_large with the next-fiscal-year EPS estimate at or above its level 90 days earlier (Yahoo snapshot on this Mac). The user's core thesis; free data has no history to test it any other way.
+  - `insider_buying`: punished_large with an officer or director open-market purchase ≥ $25k in 6 months, routine buyers excluded (D-047). About 8.5 such names a month since 2020.
+- **Benchmark:** equal-weight average of every eligible tech company ≥ $10B that month; SPY shown for context.
+- **Pass rule (set before any live data):** "high confidence" needs ≥ 24 matured 12-month cohorts, mean excess ≥ +3 points, Newey-West t ≥ 2, ahead in ≥ 60% of cohorts, and the 24-month excess with the same sign. Interim readings (1, 3, 6 months) are descriptive only. The earliest possible verdict is late 2029; the first 12-month readings arrive from January 2028.
+- **How:** pipeline/tracking.py runs after the daily estimate snapshot (launchd, this Mac). On the first weekday after a month-end it records that cohort with every input cut at the month-end (same panel code as the history tests; SEC figures and Form 4s filed by that date; estimate snapshot ≤ 5 days old), then rescores all cohorts. Public files in data/tracking/ hold symbols and our own scores only (D-032). Companies that stop trading: hold SPY from their last price; listed for manual review (bankruptcies take the −30% rule by hand).
+- **Dry run:** the 2026-11-30 cohort was built on 2026-12-21, after the fact, to test the code. It is marked `late` and excluded from every statistic. The first real cohort is 2026-12-31.
+- **Limits:** the candidate list is that day's Yahoo screen, so a company delisted between the month-end and the run is missed; insider purchases come from SEC quarterly data sets plus Form 4 filings read only for punished companies ≥ $10B; overlapping monthly cohorts mean 24 cohorts carry roughly the information of 2–3 independent years.
+- **Build check (2026-12-21):** the live builder rebuilt 2026-11-30 and matched the history panel exactly for all 312 companies in both (market cap, punished measure, beta, dilution, margins, quality, liquidity: 100% within 0.1%); the only difference is 3 companies newly in today's candidate list (ASTS, ONDS, QUBT). Rule sets matched (punished large 73/73 plus ASTS; shrinking shares 38/38). One return recomputed by hand from Yahoo matched to 4 decimals. One change from the history code: each company counts once (its most-traded share class; GOOG/GOOGL had counted twice).

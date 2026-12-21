@@ -267,3 +267,19 @@ Explains why each top-ranked stock fell, citing sources, and checks the story ag
 - **Backup prices** (D-036): free Tiingo account cross-checks about 40 stocks a day against Yahoo; Tiingo Power ($30/month) is the switch if Yahoo blocks access. Tiingo data is personal-use only, so it is never shown on the public site.
 - **Missing SEC figures** (D-037): SEC first; where SEC data lacks a figure (e.g., gross profit for companies without a gross-profit line, gross PP&E, total debt), Yahoo's figure is used and labelled "from Yahoo" on the stock page. Agreement between the two sources is checked at 3.1.
 - **Paid data** (D-041): none for now. Per-analyst data (FMP × TipRanks) not used. (Broker grading itself was later dropped from the score, D-045.)
+
+## Live tracking (D-060)
+No rule has shown an edge we can trust in history: the Discover screen missed its pre-set bar on 2024–25 (D-057), and the best rule from the tournament failed on non-tech companies (D-059). Both clean historical tests are used, so the honest next source of evidence is the future.
+
+Every month-end, the pipeline records which companies each of six rules picks, using only what was known that day, and saves the list before any returns exist. As months pass, each rule's picks are compared with the average large tech company (≥ $10B) over 1, 3, 6, 12 and 24 months.
+
+| Rule | Picks |
+|---|---|
+| Discover top 10 | What the dashboard shows (D-056) |
+| Punished large | Every ≥ $10B company down 25%+ vs the market, beta-adjusted (the control) |
+| Earnings dip | Punished large, not diluting, latest quarter's EPS below a year earlier |
+| Shrinking shares | Punished large with fewer shares than a year ago |
+| Estimates holding | Punished large where analysts' next-year EPS estimate hasn't fallen in 90 days |
+| Insider buying | Punished large where an officer or director bought ≥ $25k in 6 months |
+
+A rule earns "high confidence" only after at least 24 monthly cohorts have run a full 12 months and it is ahead by at least 3 points a year on average, with a t-statistic of 2 or more (Newey-West, which allows for overlapping months), ahead in at least 60% of cohorts, and not reversing at 24 months. Earlier readings are shown but decide nothing. The earliest verdict is late 2029.
