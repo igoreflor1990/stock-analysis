@@ -71,7 +71,11 @@ def latest_cohort(today: date | None = None) -> pd.Timestamp:
 
 
 def months_to(cohort: pd.Timestamp, n: int = 13) -> pd.DatetimeIndex:
-    return pd.date_range(end=cohort, periods=n, freq="BME")
+    """The cohort date and the month-ends before it (an ad-hoc date mid-month is the last element)."""
+    me = pd.date_range(end=cohort, periods=n, freq="BME")
+    if me[-1] != cohort:
+        me = me[1:].append(pd.DatetimeIndex([cohort]))
+    return me
 
 
 # ---------- inputs ----------
@@ -274,6 +278,8 @@ def discover(p: pd.DataFrame, cohort: pd.Timestamp, ib: pd.Series, work: Path) -
                                      end=str((cohort + pd.Timedelta(days=1)).date()), auto_adjust=False)["Close"]
             h.index = h.index.tz_localize(None)
             m = h.resample("BME").last()
+            m = m[m.index <= cohort]
+            m.loc[cohort] = h[h.index <= cohort].iloc[-1]   # rate at the cohort date (mid-month for ad-hoc runs)
             out[cur] = m if usd_per else 1.0 / m
         df = pd.DataFrame(out)
         df["USD"] = 1.0
@@ -308,12 +314,13 @@ def discover(p: pd.DataFrame, cohort: pd.Timestamp, ib: pd.Series, work: Path) -
     return d[sel].sort_values("index", ascending=False).drop_duplicates("cik").head(10)[["symbol", "index"]]
 
 
-def record(cohort: pd.Timestamp, late: bool = False) -> dict:
+def record(cohort: pd.Timestamp, late: bool = False, adhoc: bool = False) -> dict:
+    """adhoc=True: a snapshot on any date, saved to data/tracking/adhoc/ and never counted in the statistics."""
     cohort = pd.Timestamp(cohort)
-    out_path = OUT / "cohorts" / f"{cohort.date()}.json"
+    out_path = OUT / ("adhoc" if adhoc else "cohorts") / f"{cohort.date()}.json"
     if out_path.exists():
         return json.loads(out_path.read_text())
-    work = LIVE / str(cohort.date())
+    work = LIVE / (("adhoc-" if adhoc else "") + str(cohort.date()))
     work.mkdir(parents=True, exist_ok=True)
     p = build_panel(cohort, work)
     e = ev.eligible(p[p.month == cohort]).copy()
@@ -347,6 +354,7 @@ def record(cohort: pd.Timestamp, late: bool = False) -> dict:
     }
     res = {
         "cohort": str(cohort.date()), "recorded": datetime.now().strftime("%Y-%m-%d %H:%M"), "late": late,
+        "adhoc": adhoc,
         "rules_version": RULES_VERSION, "benchmark": sorted(large.symbol), "rules": rules,
         "discover_index": {s: round(float(v), 1) for s, v in top.values},
         "coverage": {"eligible": int(len(e)), "large": int(len(large)), "punished_large": int(len(pun)),
@@ -450,7 +458,7 @@ DECISION_RULE = ("A rule earns 'high confidence' only when at least 24 non-late 
 def main(argv: list[str]) -> None:
     cmd = argv[0] if argv else "run"
     if cmd == "record":
-        print(json.dumps(record(pd.Timestamp(argv[1]), late="--late" in argv), indent=1)[:3000])
+        print(json.dumps(record(pd.Timestamp(argv[1]), late="--late" in argv, adhoc="--adhoc" in argv), indent=1)[:3000])
     elif cmd == "score":
         print(json.dumps(score()["summary"], indent=1))
     else:
