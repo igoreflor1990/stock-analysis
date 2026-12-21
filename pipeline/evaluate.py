@@ -22,7 +22,8 @@ def load(period: str = "dev") -> pd.DataFrame:
     """Panel rows for one period ('dev', 'val' or 'dev+val'); the hold-out is refused here."""
     if "hold" in period:
         raise PermissionError("hold-out period is reserved for final_check()")
-    p = pd.read_pickle(H / "panel.pkl")
+    full = H / "panel_full.pkl"   # survivors + companies that stopped trading (pipeline/delisted_panel.py)
+    p = pd.read_pickle(full if full.exists() else H / "panel.pkl")
     lo = PERIODS["dev"][0]
     hi = PERIODS["val"][1] if "val" in period else PERIODS["dev"][1]
     if period == "val":
