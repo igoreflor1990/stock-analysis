@@ -344,3 +344,49 @@ One entry per decision. Newest at the bottom. Entries marked "Settled in brief" 
 - **Date:** 2026-12-20
 - **Decision:** Close Phase 2 (data audit and calibration) and move to Phase 3 (index build).
 - **Choice:** Approved by the user after the Phase 2 recap (D-029 to D-041; open items carried forward in CLAUDE.md).
+
+## D-043 · Beta: Blume adjustment (switchable to Vasicek); industry-average beta for short histories
+- **Date:** 2026-12-20
+- **Decision:** How beta is estimated for the Punished measure, and what beta stocks with under a year of weekly data get.
+- **Options considered:** raw beta / Blume (⅔ raw + ⅓ × 1.0) / Vasicek (shrink toward the industry average, more when the estimate is noisy). Short history: Blume-adjusted industry-average beta / 1.0.
+- **Choice:** Blume, with a config switch to Vasicek for the Phase 3 study to compare; industry-average beta for short histories, with a "short history" note.
+- **Rationale:** On 2026-12-18 the method barely changes the gate (raw 179, Blume 183, Vasicek 180 pass; only AKAM, ASML and VSAT differ between Blume and Vasicek, all at the −25% line), because the market rose only ~6% since most peaks; it matters more after a market fall. Blume is standard and easy to explain. Median standard error of a raw beta is 0.28. Industry averages (e.g., ~1.7 for semiconductors) are a better guess than 1.0 for new listings.
+- **Sources:** Blume (1971), "On the Assessment of Risk", Journal of Finance 26(1); Vasicek (1973), "A Note on Using Cross-Sectional Information in Bayesian Estimation of Security Betas", Journal of Finance 28(5); cache/beta_methods.csv.
+
+## D-044 · Expectations formulas: price-at-window-start scaling, surprise ÷ price, skip revisions during fiscal-year glitches
+- **Date:** 2026-12-20
+- **Decision:** Exact formulas for the Expectations parts (D-019).
+- **Options considered:** (1) divide EPS revisions by the price at the start of the 90-day window / by today's price. (2) surprise ÷ price / Yahoo's % surprise. (3) when Yahoo's fiscal-year labels are inconsistent right after a year-end: skip revision size until consistent / use the next-year row only.
+- **Choice:** window-start price; surprise ÷ price; skip until consistent (breadth and surprise still count; note shown).
+- **Definitions:** next-12-months (NTM) EPS = w × this-fiscal-year consensus + (1 − w) × next-year consensus, w = share of the current fiscal year remaining, same w for now and 90 days ago. Revision size = (NTM now − NTM 90 days ago) ÷ price 90 days ago. Breadth = average over this and next year of (up − down revisions in 30 days) ÷ analysts. Surprise = (actual − estimate) ÷ price, latest quarter within 200 days. Inconsistency test: Yahoo's EPS-trend "this year" differs > 2% from its earnings-estimate "this year".
+- **Rationale:** Today's price inflates revisions for the steepest fallers (DELL, SNDK, UCTT reach the top 20 only that way; median fall −68%), partly double-counting Punished; the rankings otherwise correlate at 0.996. % surprise explodes near zero EPS. Glitch affected ADBE and PLAB on 2026-12-20 and will affect most December year-end companies in Jan–Feb.
+- **Worked example:** CRM (2026-12-18): NTM EPS $16.25 vs $16.10 90 days ago, ÷ $237.25 = +0.06%; breadth +0.51; Q3 surprise ($4.14 vs $3.45) ÷ price = +0.36%.
+- **Sources:** cache/estimates/2026-12-20.json, cache/expectations_parts.csv (Yahoo via yfinance).
+
+## D-045 · Rating changes dropped from the score (shown as context); broker grading not used — revises D-019/D-020
+- **Date:** 2026-12-20
+- **Decision:** Whether net rating changes, weighted by broker track record (D-019, D-020), stay in the Expectations score.
+- **Options considered:** (A) drop from the score; list recent rating changes on the stock page without grades; re-test at 3.5. (B) keep at a small weight, equal-weighted. (C) keep grade-weighted as agreed.
+- **Choice:** (A).
+- **Evidence:** 9,934 upgrades/downgrades on 337 universe stocks since 2012 (Yahoo, 269 firms), scored by the stock's return vs SPY over the next 6 and 12 months. After upgrades +5.2% / +9.7%; after downgrades +5.3% / +10.0%; difference ≈ 0 (both positive due to survivorship). Across the 99 firms with ≥ 10 calls, firm averages spread ±8.0% (6m) vs ±8.6% expected from luck alone, so the implied true-skill spread is ≈ 0. Out of sample (graded on pre-2021 calls, tested 2021+): top-minus-bottom-third gap +1.8% at 6m, but the 90% bootstrap range is −1.6% to +3.9%; at 12m the order reverses. Limits: current companies only (no delisted), Yahoo's call coverage, overlapping windows. The research found drift up to ~6 months after downgrades (Womack 1996); not found here at 6–12 months.
+- **Rationale:** Weighting by broker grade would weight by noise, and rating changes added no predictive value at the 12-month horizon. Estimate revisions, breadth and surprise remain. Reversible: the Phase 3 study re-tests rating changes and broker grading with Tiingo's delisted-company prices.
+- **Sources:** cache/rating_calls_graded.csv; Womack (1996), "Do Brokerage Analysts' Recommendations Have Investment Value?", Journal of Finance 51(1).
+
+## D-046 · Intact edge cases: acquisitions and one-off charges
+- **Date:** 2026-12-20
+- **Decision:** How Intact treats (1) companies whose growth is partly bought and (2) one-off charges in operating margin.
+- **Options considered:** (1) leave out revenue-growth measures for 4 quarters and label "acquisition-distorted" / keep all, label only. (2) add back impairments only / add back impairments and restructuring / reported figures.
+- **Choice:** (1) leave out growth measures for 4 quarters + label; margins and cash still count. Trigger: goodwill up > 10% of prior total assets, or cash paid for acquisitions > 10% of prior revenue (12 months). (2) add back impairments only (largest single impairment tag, to avoid double counting).
+- **Rationale:** On 2026-12-20, 45 companies trigger the acquisition test, 26 of them punished (e.g., NOW: acquisitions 79% of prior revenue; CRM 36%; also PANW, ADSK, CDNS, TEAM, CRWD). Bought revenue would make Intact look healthier than the organic business, a classic value-trap disguise, and organic growth can't be computed (only 9 companies tag acquired revenue). Impairments are non-cash write-downs of past spending that distort a single year; restructuring recurs in tech and costs cash. 17 companies had one-offs > 2% of revenue (median 3.4%).
+- **Also found:** contracted revenue due within 12 months (current RPO) is tagged by only 9 companies in SEC's machine-readable data, so the forward-looking part uses total RPO.
+- **Sources:** pipeline/intact.py; cache/intact_parts.csv (SEC XBRL).
+
+## D-047 · Intact forward-looking: one RPO measure (total RPO); insider buying = officers/directors, ≥ $25k, 6 months — revises D-022
+- **Date:** 2026-12-20
+- **Decision:** (1) How contracted revenue (RPO) enters Intact, given the data. (2) Which insider purchases count.
+- **Options considered:** (1) A: total RPO growth − revenue growth, scored once, coverage and 12-month share shown / B: 12-month share where readable from text, total RPO elsewhere / C: context only. (2) officers and directors, ≥ $25k, 6 months / also 10% holders / 12-month window.
+- **Choice:** (1) A. (2) officers and directors, non-routine open-market purchases ≥ $25k, last 6 months; measure = number of distinct buyers; bonus only (no buying = neutral; sales ignored).
+- **Evidence (1):** current (12-month) RPO, agreed in D-022, is tagged by only 9 companies in SEC XBRL; a text reader found the 12-month share in the latest 10-Q/10-K for 60 of 151 companies that report total RPO. Total RPO coverage isn't comparable across companies (ORCL 8.2× revenue, CRM 1.4×). RPO growth − revenue growth was already an early warning, so it is now counted once.
+- **Evidence (2):** SEC Insider Transactions Data Sets 2020–2026Q3: 4,954 open-market purchases on 237 universe companies; in the last 12 months 580 purchases, only 2 routine. 10% holders (funds) dominate dollar totals. Officer/director purchase events (960, 2020–2025) were followed by a 12-month return +3.5% above the median universe stock over the same dates (90% bootstrap range +0.3% to +7.0%; 55% beat it); 6-month +0.9% (range includes 0). Current companies only (survivorship), overlapping windows. On 2026-12-20, 27 companies qualify (20 with 1 buyer, 5 with 2, 2 with 4).
+- **Rationale:** consistent measure across companies without double counting; insider evidence supports a small bonus-only weight focused on management, not funds.
+- **Sources:** SEC Insider Transactions Data Sets (sec.gov/data-research/sec-markets-data/insider-transactions-data-sets); cache/rpo_text.csv; cache/insider_events_off.csv; Lakonishok & Lee (2001), "Are Insider Trades Informative?", Review of Financial Studies 14(1); Cohen, Malloy & Pomorski (2012), "Decoding Inside Information", Journal of Finance 67(3).

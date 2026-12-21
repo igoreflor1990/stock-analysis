@@ -34,7 +34,9 @@ measure = "excess_decline_since_12m_high"   # provisional default; tested in Pha
 gate_excess_decline_max = -0.25            # stock must trail the beta-adjusted market by >= 25% since its 12-month high
 beta_adjustment = true
 beta_weeks = 104                            # 2 years of weekly returns
-beta_raw_weight = 0.667                     # Blume: 2/3 raw beta + 1/3 x 1.0 (final formula at 3.1)
+beta_method = "blume"                       # "blume" (D-043) or "vasicek" (shrink toward industry average)
+beta_raw_weight = 0.667                     # Blume: 2/3 raw beta + 1/3 x 1.0
+beta_min_weeks = 52                         # fewer weeks of data: use the industry-average beta (D-043)
 label_round_trips = true                    # "round-trip" label when the stock still beat the market over 12 months
 
 [enough_data]  # D-039
@@ -55,3 +57,16 @@ recovering_min_above_low = 0.10
 basing_min_days_since_low = 15
 basing_ma50_slope_band = 0.02            # flat = within +/- 2% over ~1 month
 # Anything else is labelled "Mixed", shown with the reading that blocked each label
+
+[intact]  # D-021, D-022, D-046
+acquisition_goodwill_jump = 0.10       # goodwill increase over 12 months, as a share of prior total assets
+acquisition_cash_vs_revenue = 0.10     # cash paid for acquisitions over 12 months, as a share of prior revenue
+acquisition_hold_quarters = 4          # growth-based measures left out for this many quarters after the flag
+add_back_impairments = true            # non-cash write-downs added back to operating income
+add_back_restructuring = false         # restructuring is a recurring cash cost in tech
+
+[insider_buying]  # D-047: bonus only; sales ignored
+window_days = 182
+min_value_usd = 25000
+who = "officers_and_directors"   # funds that are only 10% holders are excluded
+exclude_routine = true           # same insider, same month, each of the prior 3 years

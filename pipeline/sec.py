@@ -120,9 +120,18 @@ CONCEPTS = {
     "accumulated_depreciation": [("us-gaap", "AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment"),
                                  ("us-gaap", "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAccumulatedDepreciationAndAmortization")],
     "goodwill": [("us-gaap", "Goodwill"), ("ifrs-full", "Goodwill")],
+    # one-off charges (largest tag per category is used, to avoid double counting overlapping tags)
+    "restructuring": [("us-gaap", "RestructuringCharges"), ("us-gaap", "RestructuringCosts"),
+                      ("us-gaap", "RestructuringCostsAndAssetImpairmentCharges"),
+                      ("us-gaap", "RestructuringSettlementAndImpairmentProvisions")],
+    "impairment": [("us-gaap", "GoodwillImpairmentLoss"), ("us-gaap", "AssetImpairmentCharges"),
+                   ("us-gaap", "ImpairmentOfIntangibleAssetsExcludingGoodwill"),
+                   ("us-gaap", "ImpairmentOfLongLivedAssetsHeldForUse"), ("us-gaap", "ImpairmentOfIntangibleAssetsFinitelived")],
+    "acquisitions_paid": [("us-gaap", "PaymentsToAcquireBusinessesNetOfCashAcquired"),
+                          ("us-gaap", "PaymentsToAcquireBusinessesGross")],
 }
 DURATION = {"revenue", "cost_of_revenue", "gross_profit", "operating_income", "op_cash_flow", "capex", "sbc",
-            "d_and_a", "basic_shares"}
+            "d_and_a", "basic_shares", "restructuring", "impairment", "acquisitions_paid"}
 
 
 def _d(s: str) -> date:
@@ -223,3 +232,46 @@ def latest_quarter_yoy(sr: list[dict]) -> bool:
 
     e = _d(end)
     return q_at(e) and q_at(e - timedelta(days=365))
+
+
+def series_by_tag(facts: dict, concept: str) -> dict[str, list[dict]]:
+    """Like series(), but kept separate per tag (for 'largest tag per category' one-off adjustments)."""
+    out = {}
+    for ns, tag in CONCEPTS[concept]:
+        node = facts.get("facts", {}).get(ns, {}).get(tag)
+        if not node:
+            continue
+        vals = [{"start": v.get("start"), "end": v["end"], "val": v["val"], "filed": v.get("filed"), "form": v.get("form")}
+                for unit_vals in node["units"].values() for v in unit_vals]
+        best = {}
+        for v in vals:
+            k = (v["start"], v["end"])
+            if k not in best or (v["filed"] or "") > (best[k]["filed"] or ""):
+                best[k] = v
+        out[tag] = sorted(best.values(), key=lambda v: (v["end"], v["start"] or ""))
+    return out
+
+
+def ttm_near(sr: list[dict], target: date, tolerance_days: int = 20) -> dict | None:
+    """TTM value for the reported period end closest to `target` (within tolerance)."""
+    ends = sorted({v["end"] for v in sr if v["start"]})
+    near = [e for e in ends if abs((_d(e) - target).days) <= tolerance_days]
+    if not near:
+        return None
+    e = min(near, key=lambda e: abs((_d(e) - target).days))
+    return ttm(sr, e)
+
+
+def quarter_value(sr: list[dict], end: date, tolerance_days: int = 12) -> float | None:
+    """3-month value for the quarter ending near `end`: reported directly, or derived from year-to-date figures."""
+    dur = [v for v in sr if v["start"]]
+    at = [v for v in dur if abs((_d(v["end"]) - end).days) <= tolerance_days]
+    for v in at:
+        if 80 <= _days(v) <= 100:
+            return v["val"]
+    for v in sorted(at, key=_days):  # YTD ending at `end` minus YTD ending one quarter earlier, same start
+        if _days(v) > 100:
+            prev = [p for p in dur if p["start"] == v["start"] and 80 <= (_d(v["end"]) - _d(p["end"])).days <= 100]
+            if prev:
+                return v["val"] - prev[0]["val"]
+    return None
