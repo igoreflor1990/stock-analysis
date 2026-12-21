@@ -98,3 +98,24 @@ recent_listing_years = 4          # first SEC periodic report within this many y
 min_quarters_since_listing = 4
 too_new = "neutral"               # median score + 'too new to measure' label (relaxes D-039 for this case only)
 stale_sec_days = 456              # older SEC fiscal-year share data → Yahoo annual basic shares, labelled
+
+[score]  # step 3.2/3.3 (D-053). measures: column = [weight, higher_is_better (1/0)]. Percentile ranks across the universe.
+[score.components.punished]      # gate only: deeper falls predicted WORSE returns (Phase 3 study, T1)
+weight = 0
+measures = { excess = [1, 0] }
+[score.components.expectations]  # research-backed; not testable historically (no free estimate history)
+weight = 20
+measures = { rev_start = [1, 1], breadth = [1, 1], surprise_price = [1, 1] }
+[score.components.intact]
+weight = 20
+measures = { d_rev_growth = [1, 1], d_gm = [1, 1], d_om = [1, 1], d_oe_m = [1, 1], q_break = [1, 1], billings_growth_gap = [1, 1], rpo_growth_gap = [1, 1], receivables_gap = [1, 0], insider_buyers = [2, 1] }
+[score.components.cheap]         # 50% universe rank + 50% (peer gap + industry gap)/2 rank (D-049)
+weight = 20
+measures = { ebit_yield = [1, 1], fcf_sbc_yield = [1, 1], fwd_yield_sbc_adj = [1, 1], ebit_yield_relative = [1, 1], fcf_sbc_yield_relative = [1, 1], fwd_yield_sbc_adj_relative = [1, 1], evgp_resid = [1, 0] }
+[score.components.quality]
+weight = 20
+measures = { gp_to_op_assets = [3, 1], gm_stdev = [1, 0] }
+[score.components.dilution]
+weight = 20
+measures = { dil_3y_pa = [1, 0] }
+neutral_when_missing_flag = "dil_too_new"

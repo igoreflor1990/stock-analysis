@@ -196,6 +196,13 @@ The "disconnect" is not a separate component. It comes from Punished scored toge
 
 Illustrative weights (not defaults; decided at 3.3): Punished 10, Expectations 25, Intact 20, Cheap 25, Quality 10, Dilution 10. (Quality & dilution split into two components on 2026-12-20, D-024.)
 
+### What the history test found so far (round 1, 2026-12-21; D-053)
+Tested 2012–2021, confirmed on 2022–2023; companies that stopped trading are still being added, so these results are provisional and flatter weak names.
+- **Being punished is not by itself a buying signal.** Punished tech stocks trailed other large tech stocks over the next year, and deeper falls did worse. Punished therefore only decides which stocks are candidates (the −25% gate); it carries no weight in the score.
+- **What helped pick among punished stocks:** low share dilution was the most consistent signal (and the best guard against further big losses); officers and directors buying shares was strongly positive in 2020–2023. Quality was mildly positive; Cheap and Intact showed no reliable effect on their own.
+- **Chart signals** (momentum, moving averages, RSI, Stabilization labels) did not predict 12-month results; they stay a separate, descriptive timing score. Very volatile punished stocks had far more big further losses.
+- **Default weights:** Expectations, Intact, Cheap, Quality, Dilution 20% each (equal weights: the honest choice while differences are this noisy). Value-trap rules are labels until the full test with delisted companies.
+
 ### How metric choices are validated — **Agreed** (2026-12-20)
 Metric choices made in Phase 1 are **provisional defaults** based on published research. Step 3.5 becomes a full **validation study**, an *event study*:
 - Find every past moment a stock entered "punished" territory.
