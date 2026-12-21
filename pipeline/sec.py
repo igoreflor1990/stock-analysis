@@ -276,3 +276,39 @@ def quarter_value(sr: list[dict], end: date, tolerance_days: int = 12) -> float 
             if prev:
                 return v["val"] - prev[0]["val"]
     return None
+
+
+_KEEP: set | None = None
+
+
+def _kept_tags() -> set:
+    """Tags any pipeline module reads (found in their source), so point-in-time filtering stays fast."""
+    global _KEEP
+    if _KEEP is None:
+        import re
+        from pathlib import Path
+        here = Path(__file__).parent
+        src = "".join((here / f).read_text() for f in ["sec.py", "cheap.py", "quality.py", "intact.py", "history.py"])
+        _KEEP = set(re.findall(r'"([A-Z][A-Za-z0-9]{3,})"', src))
+    return _KEEP
+
+
+def trim(facts: dict) -> dict:
+    """Keep only the tags the pipeline uses (much smaller; do this once per company before many as_of calls)."""
+    keep = _kept_tags()
+    return {"facts": {ns: {t: n for t, n in tags.items() if t in keep} for ns, tags in facts.get("facts", {}).items()}}
+
+
+def as_of(facts: dict, day: str) -> dict:
+    """Point-in-time view: only values filed on or before `day` (ISO date). Later restatements are invisible,
+    so a historical test sees what investors could have seen then."""
+    out = {}
+    for ns, tags in facts.get("facts", {}).items():
+        o = {}
+        for t, n in tags.items():
+            units = {u: [v for v in vals if (v.get("filed") or "9999") <= day] for u, vals in n["units"].items()}
+            units = {u: v for u, v in units.items() if v}
+            if units:
+                o[t] = {"units": units}
+        out[ns] = o
+    return {"facts": out}

@@ -206,6 +206,7 @@ Rules:
 - The candidate list for each metric is fixed **before** testing.
 - Develop on an earlier period, confirm on a later one it wasn't chosen on.
 - The study can overturn any default.
+- Full protocol: research/3.5_validation_protocol.md (periods: develop on 2012–2021, confirm on 2022–2023, hold out 2024–2025 for one final check; outcome = 12-month return vs the S&P 500; point-in-time SEC data and month-by-month universe).
 - Guard against over-tuning (D-051): the most recent period is held out and touched only for final confirmation; parameters are chosen by walk-forward tests (fit on the past, test on the next period); each question tries a small, pre-listed set of variants; every variant tried is logged, so a result can be judged against how many were tried.
 
 Stated limits:
