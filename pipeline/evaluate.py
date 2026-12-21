@@ -116,3 +116,20 @@ def final_check(spec: str) -> pd.DataFrame:
         if f"fwd_{h}" in p:
             p[f"x_{h}"] = p[f"fwd_{h}"] - p[f"fwd_{h}_spy"]
     return p
+
+
+def sealed_check(spec: str) -> pd.DataFrame:
+    """The non-tech sealed test set (research/3.6_tournament_protocol.md). Opened once, for finalists whose exact
+    specifications were written to DECISIONS.md first; later calls only with the identical spec text."""
+    mark = H / "sealed" / "opened.json"
+    if mark.exists():
+        prev = json.loads(mark.read_text())
+        if prev["spec"] != spec:
+            raise PermissionError(f"sealed set already opened on {prev['opened']} for: {prev['spec'][:200]}")
+    else:
+        mark.write_text(json.dumps({"opened": datetime.now().isoformat(timespec="seconds"), "spec": spec}, indent=1))
+    p = pd.read_pickle(H / "sealed" / "panel_sealed.pkl")
+    for h in ["6m", "12m", "24m"]:
+        if f"fwd_{h}" in p:
+            p[f"x_{h}"] = p[f"fwd_{h}"] - p[f"fwd_{h}_spy"]
+    return p
