@@ -28,6 +28,8 @@ avg_dollar_volume_min_usd = 10_000_000      # 3-month average daily $ traded
 exchange_listed_only = true                 # excludes over-the-counter (OTC) shares
 include_foreign_companies = true            # foreign-HQ companies listed on US exchanges
 merge_share_classes = true                  # one line per company (most-traded class)
+discover_market_cap_min_usd = 10_000_000_000  # D-056: Discover ranks only companies worth >= $10B today; smaller ones stay tracked with a 'small cap: no historical edge' label
+discover_top_n = 10                         # D-056: hold-out-tested portfolio size
 
 [punished]  # D-015, D-016, D-017, D-038
 measure = "excess_decline_since_12m_high"   # provisional default; tested in Phase 3

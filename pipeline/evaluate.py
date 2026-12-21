@@ -93,3 +93,26 @@ def log_variant(question: str, variant: str, period: str, result: dict, agent: s
     with open(LOG, "a") as f:
         f.write(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "agent": agent, "question": question,
                             "variant": variant, "period": period, "result": result}, default=str) + "\n")
+
+
+def final_check(spec: str) -> pd.DataFrame:
+    """The one-time hold-out read (2024-01 .. 2025-11 signal months), for the specification locked in DECISIONS.md.
+
+    The first call records the spec in holdout_opened.json; later calls are allowed only with the identical spec
+    (e.g. to rerun after a crash), so the hold-out can't be used to tune.
+    """
+    mark = H / "holdout_opened.json"
+    if mark.exists():
+        prev = json.loads(mark.read_text())
+        if prev["spec"] != spec:
+            raise PermissionError(f"hold-out already opened on {prev['opened']} for: {prev['spec']}")
+    else:
+        mark.write_text(json.dumps({"opened": datetime.now().isoformat(timespec="seconds"), "spec": spec}, indent=1))
+    full = H / "panel_full.pkl"
+    p = pd.read_pickle(full if full.exists() else H / "panel.pkl")
+    lo, hi = PERIODS["hold"]
+    p = p[(p.month >= lo) & (p.month <= hi)].copy()
+    for h in ["6m", "12m", "24m"]:
+        if f"fwd_{h}" in p:
+            p[f"x_{h}"] = p[f"fwd_{h}"] - p[f"fwd_{h}_spy"]
+    return p
